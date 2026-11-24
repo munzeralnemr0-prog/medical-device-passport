@@ -78,6 +78,7 @@ async function fetchAllDevices(): Promise<Device[]> {
     const { data, error } = await supabase
       .from("devices")
       .select("*")
+      .order("device_code", { ascending: true, nullsFirst: false })
       .order("name")
       .order("id")
       .range(from, from + size - 1);
