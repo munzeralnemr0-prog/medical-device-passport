@@ -8,6 +8,13 @@
       "when": 1795509846112,
       "tag": "0000_medical_devices_registry",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1795518154917,
+      "tag": "0001_device_code",
+      "breakpoints": true
     }
   ]
 }

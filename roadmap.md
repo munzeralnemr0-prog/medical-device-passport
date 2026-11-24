@@ -6,5 +6,5 @@
 - [x] Excel import with column mapping
 - [x] Printable QR labels
 - [x] Team page (admin grants engineer access)
-- [ ] Open: waiting for the user's Excel file to match its columns exactly
+- [x] Matched import to AKD_QR_Envanter.xlsx (device code = Equipment_ID) and loaded its 860 devices
 - [ ] Open: signed-in pages not yet opened in a browser (test account was declined)

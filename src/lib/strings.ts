@@ -45,6 +45,7 @@ export const t = {
   },
   fields: {
     name: "Cihaz adı",
+    device_code: "Cihaz kodu",
     asset_number: "Demirbaş no",
     serial_number: "Seri no",
     manufacturer: "Marka",
@@ -92,12 +93,12 @@ export const t = {
     engineerLogin: "Mühendis girişi",
     delete: "Cihazı sil",
     deleteConfirm: "Kalıcı olarak silmeyi onayla",
-    duplicateSerial: "Aynı seri numarasına sahip başka bir cihaz var.",
+    duplicateCode: "Aynı cihaz koduna sahip başka bir cihaz var.",
   },
   list: {
     title: "Cihazlar",
     count: (n: number) => `${n} cihaz`,
-    search: "Ad, seri no veya modele göre ara…",
+    search: "Ad, kod, seri no veya modele göre ara…",
     allDepartments: "Tüm bölümler",
     allStatuses: "Tüm durumlar",
     emptyTitle: "Henüz cihaz yok",

@@ -23,6 +23,7 @@ export type PublicRecord = {
 export type PublicDevice = {
   id: string;
   name: string;
+  device_code: string | null;
   asset_number: string | null;
   serial_number: string | null;
   manufacturer: string | null;

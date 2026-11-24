@@ -134,10 +134,10 @@ function ImportPage() {
     let failed = false;
     const rows = result.valid.map((v) => v.device);
     for (let i = 0; i < rows.length; i += BATCH) {
-      // The database refuses a repeated serial number, so a retried import cannot duplicate.
+      // The database refuses a repeated device code, so a retried import cannot duplicate.
       const { data, error } = await supabase
         .from("devices")
-        .upsert(rows.slice(i, i + BATCH), { onConflict: "serial_number", ignoreDuplicates: true })
+        .upsert(rows.slice(i, i + BATCH), { onConflict: "device_code", ignoreDuplicates: true })
         .select("id");
       if (error) {
         console.error(error);

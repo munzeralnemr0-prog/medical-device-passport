@@ -31,7 +31,7 @@ function LabelsPage() {
       (d) =>
         (!department || d.department === department) &&
         (!q ||
-          [d.name, d.serial_number, d.asset_number]
+          [d.name, d.device_code, d.serial_number, d.asset_number]
             .filter(Boolean)
             .some((v) => v!.toLocaleLowerCase(t.lang).includes(q))),
     );
@@ -100,6 +100,7 @@ function LabelsPage() {
               <div className="min-w-0 text-xs leading-snug">
                 <p className="font-medium text-muted-foreground">{HOSPITAL_NAME}</p>
                 <p className="mt-0.5 font-display text-sm font-bold text-foreground">{device.name}</p>
+                {device.device_code && <p className="font-mono font-semibold">{device.device_code}</p>}
                 {device.model && <p>{device.model}</p>}
                 {device.serial_number && <p className="font-mono">SN: {device.serial_number}</p>}
                 {device.department && <p>{device.department}</p>}

@@ -47,6 +47,7 @@ export const Route = createFileRoute("/d/$deviceId")({
 });
 
 const INFO_FIELDS = [
+  "device_code",
   "asset_number",
   "serial_number",
   "manufacturer",

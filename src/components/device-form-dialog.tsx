@@ -16,6 +16,7 @@ import { t } from "@/lib/strings";
 
 const TEXT_FIELDS = [
   "name",
+  "device_code",
   "asset_number",
   "serial_number",
   "manufacturer",
@@ -69,6 +70,7 @@ export function DeviceFormDialog({ open, onOpenChange, device, onDeleted }: Prop
     const orNull = (key: Key) => values[key].trim() || null;
     const payload = {
       name: values.name.trim(),
+      device_code: orNull("device_code"),
       asset_number: orNull("asset_number"),
       serial_number: orNull("serial_number"),
       manufacturer: orNull("manufacturer"),
@@ -88,7 +90,7 @@ export function DeviceFormDialog({ open, onOpenChange, device, onDeleted }: Prop
       : await supabase.from("devices").insert(payload);
     setBusy(false);
     if (error) {
-      toast.error(error.code === "23505" ? t.device.duplicateSerial : t.common.error);
+      toast.error(error.code === "23505" ? t.device.duplicateCode : t.common.error);
       return;
     }
     toast.success(t.common.saved);

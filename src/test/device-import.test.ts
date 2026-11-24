@@ -49,6 +49,35 @@ describe("spreadsheet import", () => {
     ]);
   });
 
+  it("matches the hospital inventory file and keeps devices without a serial number", () => {
+    const headers = ["Equipment_ID", "CİHAZ", "DEMİRBAŞ NUMARASI", "MODEL", "MARKA", "SERİ NO", "BULUNDUGU YER", "ETİKET NO", "QR_URL", "QR_DURUM", "VERI_KONTROL_NOTU"];
+    const mapping = autoMap(headers);
+    expect(mapping).toEqual({
+      device_code: 0,
+      name: 1,
+      asset_number: 2,
+      model: 3,
+      manufacturer: 4,
+      serial_number: 5,
+      department: 6,
+      notes: 10,
+    });
+    const grid = [
+      row(...headers),
+      row("AKD-000005", "FLOWMETRE", "1005", "MERKEZİ SİSTEM", "MEDİKAR", "-", "3.KAT", "M2609906", "", "Bekliyor", ""),
+      row("AKD-000006", "FLOWMETRE", "1005", "MERKEZİ SİSTEM", "MEDİKAR", "-", "3.KAT", "YOK", "", "Bekliyor", ""),
+    ];
+    const result = buildImport(grid, 0, mapping, new Set(["c:akd000006"]));
+    expect(result.valid).toHaveLength(1);
+    expect(result.valid[0]?.device).toMatchObject({
+      device_code: "AKD-000005",
+      serial_number: null,
+      status: "active",
+      extra: { "ETİKET NO": "M2609906" },
+    });
+    expect(result.skipped).toEqual([{ row: 3, reason: "alreadyExists" }]);
+  });
+
   it("keeps unmapped columns as extra information", () => {
     const grid = [row("Device Name", "Voltaj"), row("Ventilator", "220V")];
     const result = buildImport(grid, 0, { name: 0 }, new Set());

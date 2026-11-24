@@ -19,6 +19,7 @@ export type Database = {
           asset_number: string | null
           created_at: string
           department: string | null
+          device_code: string | null
           extra: Json
           id: string
           location: string | null
@@ -37,6 +38,7 @@ export type Database = {
           asset_number?: string | null
           created_at?: string
           department?: string | null
+          device_code?: string | null
           extra?: Json
           id?: string
           location?: string | null
@@ -55,6 +57,7 @@ export type Database = {
           asset_number?: string | null
           created_at?: string
           department?: string | null
+          device_code?: string | null
           extra?: Json
           id?: string
           location?: string | null

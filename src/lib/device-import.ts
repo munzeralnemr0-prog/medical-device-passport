@@ -4,6 +4,7 @@ export type Cell = { v: unknown; w?: string };
 
 export const IMPORT_FIELDS = [
   "name",
+  "device_code",
   "asset_number",
   "serial_number",
   "manufacturer",
@@ -24,6 +25,7 @@ const DATE_FIELDS = new Set<ImportField>(["purchase_date", "warranty_end"]);
 const norm = (s: string) =>
   s
     .toLocaleLowerCase("tr")
+    .replace(/ı/g, "i")
     .replace(/[\u064B-\u0652\u0640]/g, "")
     .replace(/[أإآ]/g, "ا")
     .replace(/ة/g, "ه")
@@ -31,18 +33,19 @@ const norm = (s: string) =>
 
 // Column headings seen in Arabic, Turkish and English inventories.
 const SYNONYMS: Record<ImportField, string[]> = {
+  device_code: ["equipment id", "equipment code", "device id", "device code", "cihaz id", "cihaz kodu", "ekipman id", "ekipman kodu", "ekipman no", "كود المعدة", "معرف الجهاز"],
   name: ["اسم الجهاز", "الجهاز", "الاسم", "اسم", "cihaz adı", "cihaz", "cihazın adı", "cihaz ismi", "device name", "device", "equipment name", "equipment", "name", "description", "tanım"],
   asset_number: ["رقم الأصل", "رقم الجهاز", "الرقم", "كود الجهاز", "demirbaş no", "demirbaş numarası", "envanter no", "künye no", "cihaz no", "asset number", "asset no", "asset id", "asset tag", "inventory no", "code"],
   serial_number: ["الرقم التسلسلي", "رقم تسلسلي", "السيريال", "seri no", "seri numarası", "serial number", "serial no", "serial", "s/n", "sn"],
   manufacturer: ["الشركة المصنعة", "الشركة الصانعة", "المصنع", "الماركة", "الصانع", "marka", "üretici", "üretici firma", "manufacturer", "brand", "make"],
   model: ["الموديل", "الطراز", "موديل", "model", "model no", "model adı"],
-  department: ["القسم", "الإدارة", "الوحدة", "bölüm", "birim", "servis", "departman", "department", "dept", "unit", "ward"],
+  department: ["القسم", "الإدارة", "الوحدة", "bölüm", "birim", "servis", "departman", "bulunduğu yer", "bulundugu yer", "bulunduğu bölüm", "department", "dept", "unit", "ward"],
   location: ["الموقع", "المكان", "الغرفة", "الطابق", "konum", "yer", "lokasyon", "oda", "kat", "location", "room", "floor"],
   status: ["الحالة", "حالة الجهاز", "durum", "durumu", "status", "condition"],
   purchase_date: ["تاريخ الشراء", "تاريخ التوريد", "تاريخ التركيب", "alım tarihi", "satın alma tarihi", "kurulum tarihi", "purchase date", "installation date", "install date"],
   warranty_end: ["نهاية الضمان", "انتهاء الضمان", "تاريخ انتهاء الضمان", "الضمان", "garanti bitiş", "garanti bitiş tarihi", "garanti", "warranty end", "warranty expiry", "warranty"],
   supplier: ["المورد", "الوكيل", "الشركة الموردة", "tedarikçi", "firma", "satıcı firma", "supplier", "vendor", "agent"],
-  notes: ["ملاحظات", "ملاحظة", "açıklama", "not", "notlar", "notes", "note", "remarks", "comments"],
+  notes: ["ملاحظات", "ملاحظة", "açıklama", "not", "notlar", "veri kontrol notu", "notes", "note", "remarks", "comments"],
 };
 
 const STATUS_WORDS: Record<DeviceStatus, string[]> = {
@@ -50,6 +53,17 @@ const STATUS_WORDS: Record<DeviceStatus, string[]> = {
   maintenance: ["تحت الصيانة", "صيانة", "bakımda", "arızalı", "tamirde", "maintenance", "under maintenance", "repair", "faulty"],
   out_of_service: ["خارج الخدمة", "معطل", "متوقف", "تالف", "hurda", "kullanım dışı", "pasif", "out of service", "retired", "scrapped", "inactive"],
 };
+
+/** Tracking columns of the spreadsheet itself (QR_URL, QR_DURUM): not device information. */
+export const isIgnoredHeader = (header: string) => norm(header).startsWith("qr");
+
+const PLACEHOLDERS = new Set(["-", "--", "—", "–", "yok", "n/a", "na", "لا يوجد"]);
+
+/** Cell text with "nothing here" markers such as "-" or "YOK" read as empty. */
+export function cellValue(cell: Cell | undefined) {
+  const text = cellText(cell);
+  return PLACEHOLDERS.has(text.toLocaleLowerCase("tr")) ? "" : text;
+}
 
 export function cellText(cell: Cell | undefined) {
   if (!cell) return "";
@@ -59,7 +73,7 @@ export function cellText(cell: Cell | undefined) {
 
 /** Guess which column holds each field; every column is used at most once. */
 export function autoMap(headers: string[]): Mapping {
-  const normalized = headers.map(norm);
+  const normalized = headers.map((h) => (isIgnoredHeader(h) ? "" : norm(h)));
   const mapping: Mapping = {};
   const used = new Set<number>();
   for (const exact of [true, false]) {
@@ -124,6 +138,7 @@ export function parseStatus(text: string): DeviceStatus {
 
 export type ImportDevice = {
   name: string;
+  device_code: string | null;
   asset_number: string | null;
   serial_number: string | null;
   manufacturer: string | null;
@@ -140,11 +155,12 @@ export type ImportDevice = {
 
 type KeyParts = Pick<
   ImportDevice,
-  "name" | "asset_number" | "serial_number" | "model" | "department" | "location"
+  "name" | "device_code" | "asset_number" | "serial_number" | "model" | "department" | "location"
 >;
 
-/** Identity used to spot the same device twice: serial, else asset number, else its description. */
+/** Identity used to spot the same device twice: device code, else serial, else asset number, else its description. */
 export function deviceKey(d: KeyParts) {
+  if (d.device_code) return `c:${norm(d.device_code)}`;
   if (d.serial_number) return `s:${norm(d.serial_number)}`;
   if (d.asset_number) return `a:${norm(d.asset_number)}`;
   return `n:${[d.name, d.model, d.department, d.location].map((x) => norm(x ?? "")).join("|")}`;
@@ -178,7 +194,7 @@ export function buildImport(
     const row = headerIndex + offset + 2;
     const text = (field: ImportField) => {
       const index = mapping[field];
-      return index === undefined ? "" : cellText(cells[index]);
+      return index === undefined ? "" : cellValue(cells[index]);
     };
     const orNull = (field: ImportField) => text(field) || null;
     const date = (field: ImportField) => {
@@ -194,8 +210,8 @@ export function buildImport(
 
     const extra: Record<string, string> = {};
     header.forEach((title, index) => {
-      if (!title || mapped.has(index)) return;
-      const value = cellText(cells[index]);
+      if (!title || mapped.has(index) || isIgnoredHeader(title)) return;
+      const value = cellValue(cells[index]);
       if (value) extra[title] = value;
     });
     // A date we could not read is kept as written rather than lost.
@@ -209,6 +225,7 @@ export function buildImport(
 
     const device: ImportDevice = {
       name,
+      device_code: orNull("device_code"),
       asset_number: orNull("asset_number"),
       serial_number: orNull("serial_number"),
       manufacturer: orNull("manufacturer"),

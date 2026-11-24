@@ -40,7 +40,7 @@ function DevicesPage() {
         (!department || d.department === department) &&
         (!status || d.status === status) &&
         (!q ||
-          [d.name, d.serial_number, d.asset_number, d.model, d.manufacturer]
+          [d.name, d.device_code, d.serial_number, d.asset_number, d.model, d.manufacturer, ...Object.values(d.extra ?? {}).map(String)]
             .filter(Boolean)
             .some((v) => v!.toLocaleLowerCase(t.lang).includes(q))),
     );
@@ -157,7 +157,9 @@ function DevicesPage() {
                     >
                       {device.name}
                     </Link>
-                    <div className="text-xs text-muted-foreground">{device.manufacturer}</div>
+                    <div className="text-xs text-muted-foreground">
+                      {[device.device_code, device.manufacturer].filter(Boolean).join(" · ")}
+                    </div>
                   </td>
                   <td className="px-4 py-3">{device.model ?? "—"}</td>
                   <td className="px-4 py-3 font-mono text-xs">{device.serial_number ?? "—"}</td>
