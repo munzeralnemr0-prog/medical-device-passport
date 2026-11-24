@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { autoMap, buildImport, parseDate, type Cell } from "@/lib/device-import";
-import { deviceUrl } from "@/lib/devices";
+import { deviceUrl, nextDeviceCode } from "@/lib/devices";
 
 const row = (...values: unknown[]): Cell[] => values.map((v) => ({ v }));
 
@@ -11,6 +11,13 @@ describe("device QR address", () => {
     const b = deviceUrl("https://example.com", "22222222-2222-2222-2222-222222222222");
     expect(a).toBe("https://example.com/d/11111111-1111-1111-1111-111111111111");
     expect(b).not.toBe(a);
+  });
+});
+
+describe("new device code", () => {
+  it("continues after the highest existing code", () => {
+    expect(nextDeviceCode(["AKD-000002", null, "AKD-000860", "AKD-000015"])).toBe("AKD-000861");
+    expect(nextDeviceCode([])).toBe("");
   });
 });
 

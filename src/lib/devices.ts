@@ -44,6 +44,19 @@ export function deviceUrl(origin: string, deviceId: string) {
   return `${origin.replace(/\/+$/, "")}/d/${deviceId}`;
 }
 
+/** The code after the highest existing one, keeping its prefix and padding: AKD-000860 gives AKD-000861. */
+export function nextDeviceCode(codes: Iterable<string | null | undefined>) {
+  let best: { prefix: string; digits: string } | null = null;
+  for (const code of codes) {
+    const m = /^(.*?)(\d+)$/.exec(code?.trim() ?? "");
+    if (!m) continue;
+    const [, prefix = "", digits = ""] = m;
+    if (!best || Number(digits) > Number(best.digits)) best = { prefix, digits };
+  }
+  if (!best) return "";
+  return best.prefix + String(Number(best.digits) + 1).padStart(best.digits.length, "0");
+}
+
 export function formatDate(iso: string | null | undefined) {
   if (!iso) return "—";
   const [y, m, d] = iso.slice(0, 10).split("-");

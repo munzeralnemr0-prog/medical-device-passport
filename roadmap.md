@@ -7,4 +7,4 @@
 - [x] Printable QR labels
 - [x] Team page (admin grants engineer access)
 - [x] Matched import to AKD_QR_Envanter.xlsx (device code = Equipment_ID) and loaded its 860 devices
-- [ ] Open: signed-in pages not yet opened in a browser (test account was declined)
+- [x] Devices page and add-device form opened signed in; new devices take the next code

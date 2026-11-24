@@ -11,7 +11,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { supabase } from "@/integrations/supabase/client";
-import { STATUSES, type DeviceStatus } from "@/lib/devices";
+import { devicesQuery, nextDeviceCode, STATUSES, type DeviceStatus } from "@/lib/devices";
 import { t } from "@/lib/strings";
 
 const TEXT_FIELDS = [
@@ -54,10 +54,15 @@ export function DeviceFormDialog({ open, onOpenChange, device, onDeleted }: Prop
     if (!open) return;
     const next = blank();
     if (device) for (const key of Object.keys(next) as Key[]) next[key] = device[key] ?? "";
+    else {
+      // A new device continues the numbering of the existing ones.
+      const known = queryClient.getQueryData(devicesQuery.queryKey) ?? [];
+      next.device_code = nextDeviceCode(known.map((d) => d.device_code));
+    }
     setValues(next);
     setStatus(device?.status ?? "active");
     setConfirmDelete(false);
-  }, [open, device]);
+  }, [open, device, queryClient]);
 
   const set = (key: Key, value: string) => setValues((v) => ({ ...v, [key]: value }));
   const refresh = async () => {

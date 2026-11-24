@@ -17,7 +17,7 @@ export const authQuery = queryOptions({
     const user = data.session?.user;
     if (!user) return { user: null, roles: [] };
     const { data: rows } = await supabase.from("user_roles").select("role").eq("user_id", user.id);
-    const meta = user.user_metadata as Record<string, unknown>;
+    const meta = (user.user_metadata ?? {}) as Record<string, unknown>;
     const name = typeof meta["full_name"] === "string" ? meta["full_name"] : null;
     return {
       user: { id: user.id, email: user.email ?? null, name },
