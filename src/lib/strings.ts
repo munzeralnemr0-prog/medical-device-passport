@@ -4,11 +4,11 @@ export const HOSPITAL_NAME = "Özel Mersin Akademi Hastanesi";
 export const t = {
   lang: "tr",
   dir: "ltr" as "rtl" | "ltr",
-  appName: "Tıbbi Cihaz Dijital Kimliği",
+  appName: "TIBBİ CİHAZA DİJİTAL KİMLİK SİSTEMİ",
   appDescription:
     "Her tıbbi cihaz için benzersiz QR kod: cihaz bilgileri ile bakım ve kalibrasyon geçmişi saniyeler içinde açılır.",
   home: {
-    title: "TIBBİ CİHAZA DİJİTAL KİMLİK",
+    title: "TIBBİ CİHAZA DİJİTAL KİMLİK SİSTEMİ",
     lead: "Etiketi telefon kamerasıyla okutun; cihaz bilgileri, bakım ve kalibrasyon geçmişi kâğıt dosyalara gerek kalmadan anında açılsın.",
     cta: "Mühendis girişi",
     steps: [

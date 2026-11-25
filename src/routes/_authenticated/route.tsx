@@ -35,7 +35,7 @@ function StaffLayout() {
 
   return (
     <div className="min-h-screen">
-      <header className="no-print border-b border-border bg-card">
+      <header className="no-print sticky top-0 z-40 border-b border-border bg-card">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4 py-3">
           <Brand />
           <div className="flex items-center gap-2">
