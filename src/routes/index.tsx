@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { QRCodeSVG } from "qrcode.react";
 import { ArrowRight } from "lucide-react";
 
+import building from "@/assets/akademi-hastanesi-bina.png.asset.json";
 import { Brand } from "@/components/brand";
 import { StatusBadge } from "@/components/status-badge";
 import { Button } from "@/components/ui/button";
@@ -33,10 +34,7 @@ function Index() {
 
       <main className="mx-auto grid max-w-6xl items-center gap-12 px-5 pb-20 pt-8 lg:grid-cols-[1.15fr_1fr] lg:pt-16">
         <div>
-          <p className="text-sm font-semibold uppercase tracking-widest text-primary">
-            {t.home.eyebrow}
-          </p>
-          <h1 className="mt-4 text-4xl font-bold leading-[1.05] sm:text-6xl">{t.home.title}</h1>
+          <h1 className="text-4xl font-bold leading-[1.05] sm:text-6xl">{t.home.title}</h1>
           <p className="mt-6 max-w-xl text-lg text-muted-foreground">{t.home.lead}</p>
           <Button asChild size="lg" className="mt-8">
             <Link to="/auth">
@@ -56,7 +54,15 @@ function Index() {
           </ol>
         </div>
 
-        <div className="panel mx-auto w-full max-w-sm -rotate-2 p-6" aria-hidden="true">
+        <div className="mx-auto w-full max-w-md">
+          <img
+            src={building.url}
+            alt={HOSPITAL_NAME}
+            width={500}
+            height={300}
+            className="aspect-[5/3] w-full rounded-2xl border border-border object-cover shadow-card"
+          />
+        <div className="panel relative -mt-10 ml-auto w-[92%] -rotate-2 p-6" aria-hidden="true">
           <div className="flex items-start justify-between gap-4">
             <div>
               <p className="text-xs font-medium text-muted-foreground">{HOSPITAL_NAME}</p>
@@ -82,6 +88,7 @@ function Index() {
               <span className="font-medium">04/01/2026</span>
             </div>
           </div>
+        </div>
         </div>
       </main>
     </div>

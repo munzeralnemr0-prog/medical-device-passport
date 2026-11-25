@@ -97,3 +97,35 @@ describe("spreadsheet import", () => {
     expect(parseDate({ v: "soon" })).toBeNull();
   });
 });
+
+describe("calibration dates on the device form", () => {
+  const latest = { performed_at: "2026-03-12", next_due: "2027-03-12" };
+
+  it("adds a calibration record when the date is new", async () => {
+    const { calibrationChange } = await import("@/lib/devices");
+    expect(calibrationChange(null, { performed_at: "2026-11-25", next_due: "2027-11-25" })).toEqual({
+      kind: "insert",
+      performed_at: "2026-11-25",
+      next_due: "2027-11-25",
+    });
+    expect(calibrationChange(latest, { performed_at: "2026-11-25", next_due: "" })).toEqual({
+      kind: "insert",
+      performed_at: "2026-11-25",
+      next_due: null,
+    });
+  });
+
+  it("only moves the next date when the calibration date is unchanged", async () => {
+    const { calibrationChange } = await import("@/lib/devices");
+    expect(calibrationChange(latest, { performed_at: "2026-03-12", next_due: "2027-06-01" })).toEqual({
+      kind: "update",
+      next_due: "2027-06-01",
+    });
+  });
+
+  it("changes nothing when the dates are untouched or empty", async () => {
+    const { calibrationChange } = await import("@/lib/devices");
+    expect(calibrationChange(latest, { performed_at: "2026-03-12", next_due: "2027-03-12" })).toEqual({ kind: "none" });
+    expect(calibrationChange(null, { performed_at: "", next_due: "" })).toEqual({ kind: "none" });
+  });
+});

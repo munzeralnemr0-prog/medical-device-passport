@@ -2,6 +2,8 @@ import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { QRCodeSVG } from "qrcode.react";
+
+import logo from "@/assets/akademi-logo.png.asset.json";
 import { Printer, TriangleAlert } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -86,25 +88,25 @@ function LabelsPage() {
       ) : shown.length === 0 ? (
         <p className="py-16 text-center text-muted-foreground">{t.list.noMatch}</p>
       ) : (
-        <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3 print:mt-0 print:grid-cols-3 print:gap-2">
+        <div className="mt-6 grid gap-3 md:grid-cols-2 print:mt-0 print:grid-cols-2 print:gap-[4mm]">
           {shown.map((device) => (
             <div key={device.id} className="qr-label">
               <QRCodeSVG
                 value={deviceUrl(origin, device.id)}
-                size={92}
-                level="M"
+                size={200}
+                level="H"
                 bgColor="#ffffff"
                 fgColor="#000000"
-                className="shrink-0"
+                imageSettings={{ src: logo.url, width: 42, height: 42, excavate: true }}
               />
-              <div className="min-w-0 text-xs leading-snug">
-                <p className="font-medium text-muted-foreground">{HOSPITAL_NAME}</p>
-                <p className="mt-0.5 font-display text-sm font-bold text-foreground">{device.name}</p>
-                {device.device_code && <p className="font-mono font-semibold">{device.device_code}</p>}
+              <div className="min-w-0">
+                <p className="font-medium">{HOSPITAL_NAME}</p>
+                <p className="qr-label-name mt-1">{device.name}</p>
+                {device.device_code && <p className="qr-label-code font-mono">{device.device_code}</p>}
                 {device.model && <p>{device.model}</p>}
                 {device.serial_number && <p className="font-mono">SN: {device.serial_number}</p>}
                 {device.department && <p>{device.department}</p>}
-                <p className="mt-1 text-[10px] text-muted-foreground">{t.labels.scan}</p>
+                <p className="mt-1 text-[0.85em]">{t.labels.scan}</p>
               </div>
             </div>
           ))}

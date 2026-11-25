@@ -8,8 +8,7 @@ export const t = {
   appDescription:
     "Her tıbbi cihaz için benzersiz QR kod: cihaz bilgileri ile bakım ve kalibrasyon geçmişi saniyeler içinde açılır.",
   home: {
-    eyebrow: "Biyomedikal Mühendisliği",
-    title: "Her tıbbi cihaza dijital kimlik",
+    title: "TIBBİ CİHAZA DİJİTAL KİMLİK",
     lead: "Etiketi telefon kamerasıyla okutun; cihaz bilgileri, bakım ve kalibrasyon geçmişi kâğıt dosyalara gerek kalmadan anında açılsın.",
     cta: "Mühendis girişi",
     steps: [
@@ -57,6 +56,8 @@ export const t = {
     warranty_end: "Garanti bitişi",
     supplier: "Tedarikçi",
     notes: "Notlar",
+    last_calibration: "Son kalibrasyon",
+    next_calibration: "Sonraki kalibrasyon",
   },
   status: { active: "Çalışıyor", maintenance: "Bakımda", out_of_service: "Kullanım dışı" },
   recordType: {

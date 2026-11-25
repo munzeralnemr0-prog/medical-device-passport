@@ -11,7 +11,13 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { supabase } from "@/integrations/supabase/client";
-import { devicesQuery, nextDeviceCode, STATUSES, type DeviceStatus } from "@/lib/devices";
+import {
+  calibrationChange,
+  devicesQuery,
+  nextDeviceCode,
+  STATUSES,
+  type DeviceStatus,
+} from "@/lib/devices";
 import { t } from "@/lib/strings";
 
 const TEXT_FIELDS = [
@@ -22,13 +28,14 @@ const TEXT_FIELDS = [
   "manufacturer",
   "model",
   "department",
-  "location",
   "supplier",
 ] as const;
 const DATE_FIELDS = ["purchase_date", "warranty_end"] as const;
 type Key = (typeof TEXT_FIELDS)[number] | (typeof DATE_FIELDS)[number] | "notes";
 
 export type EditableDevice = { id: string; status: DeviceStatus } & Record<Key, string | null>;
+
+type LatestCalibration = { id: string; performed_at: string; next_due: string | null };
 
 type Props = {
   open: boolean;
@@ -49,6 +56,10 @@ export function DeviceFormDialog({ open, onOpenChange, device, onDeleted }: Prop
   const [status, setStatus] = useState<DeviceStatus>("active");
   const [busy, setBusy] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  // The device's newest calibration record; its dates are shown and edited in this form.
+  const [latestCal, setLatestCal] = useState<LatestCalibration | null>(null);
+  const [cal, setCal] = useState({ performed_at: "", next_due: "" });
+  const [calReady, setCalReady] = useState(false);
 
   useEffect(() => {
     if (!open) return;
@@ -62,6 +73,32 @@ export function DeviceFormDialog({ open, onOpenChange, device, onDeleted }: Prop
     setValues(next);
     setStatus(device?.status ?? "active");
     setConfirmDelete(false);
+    setLatestCal(null);
+    setCal({ performed_at: "", next_due: "" });
+    setCalReady(!device);
+    if (!device) return;
+    let cancelled = false;
+    void supabase
+      .from("maintenance_records")
+      .select("id, performed_at, next_due")
+      .eq("device_id", device.id)
+      .eq("type", "calibration")
+      .order("performed_at", { ascending: false })
+      .order("created_at", { ascending: false })
+      .limit(1)
+      .maybeSingle()
+      .then(({ data }) => {
+        if (cancelled) return;
+        setLatestCal(data);
+        setCal({
+          performed_at: data?.performed_at.slice(0, 10) ?? "",
+          next_due: data?.next_due?.slice(0, 10) ?? "",
+        });
+        setCalReady(true);
+      });
+    return () => {
+      cancelled = true;
+    };
   }, [open, device, queryClient]);
 
   const set = (key: Key, value: string) => setValues((v) => ({ ...v, [key]: value }));
@@ -81,7 +118,6 @@ export function DeviceFormDialog({ open, onOpenChange, device, onDeleted }: Prop
       manufacturer: orNull("manufacturer"),
       model: orNull("model"),
       department: orNull("department"),
-      location: orNull("location"),
       supplier: orNull("supplier"),
       purchase_date: orNull("purchase_date"),
       warranty_end: orNull("warranty_end"),
@@ -90,12 +126,33 @@ export function DeviceFormDialog({ open, onOpenChange, device, onDeleted }: Prop
     };
     if (!payload.name) return;
     setBusy(true);
-    const { error } = device
-      ? await supabase.from("devices").update(payload).eq("id", device.id)
-      : await supabase.from("devices").insert(payload);
+    const saved = device
+      ? await supabase.from("devices").update(payload).eq("id", device.id).select("id").single()
+      : await supabase.from("devices").insert(payload).select("id").single();
+    if (saved.error) {
+      setBusy(false);
+      toast.error(saved.error.code === "23505" ? t.device.duplicateCode : t.common.error);
+      return;
+    }
+    const change = calReady ? calibrationChange(latestCal, cal) : { kind: "none" as const };
+    const calResult =
+      change.kind === "insert"
+        ? await supabase.from("maintenance_records").insert({
+            device_id: saved.data.id,
+            type: "calibration",
+            performed_at: change.performed_at,
+            next_due: change.next_due,
+          })
+        : change.kind === "update" && latestCal
+          ? await supabase
+              .from("maintenance_records")
+              .update({ next_due: change.next_due })
+              .eq("id", latestCal.id)
+          : null;
     setBusy(false);
-    if (error) {
-      toast.error(error.code === "23505" ? t.device.duplicateCode : t.common.error);
+    if (calResult?.error) {
+      toast.error(t.common.error);
+      await refresh();
       return;
     }
     toast.success(t.common.saved);
@@ -166,6 +223,27 @@ export function DeviceFormDialog({ open, onOpenChange, device, onDeleted }: Prop
               />
             </label>
           ))}
+          <label className="grid gap-1.5">
+            <span className="text-sm font-medium">{t.fields.last_calibration}</span>
+            <input
+              type="date"
+              className="field"
+              value={cal.performed_at}
+              disabled={!calReady}
+              required={cal.next_due !== ""}
+              onChange={(e) => setCal((c) => ({ ...c, performed_at: e.target.value }))}
+            />
+          </label>
+          <label className="grid gap-1.5">
+            <span className="text-sm font-medium">{t.fields.next_calibration}</span>
+            <input
+              type="date"
+              className="field"
+              value={cal.next_due}
+              disabled={!calReady}
+              onChange={(e) => setCal((c) => ({ ...c, next_due: e.target.value }))}
+            />
+          </label>
           <label className="grid gap-1.5 sm:col-span-2">
             <span className="text-sm font-medium">{t.fields.notes}</span>
             <textarea

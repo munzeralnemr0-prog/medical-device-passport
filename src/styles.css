@@ -84,20 +84,20 @@
 
 :root {
   --radius: 0.75rem;
-  --background: oklch(0.982 0.006 195);
-  --foreground: oklch(0.23 0.035 225);
+  --background: oklch(0.985 0.006 245);
+  --foreground: oklch(0.24 0.06 262);
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.23 0.035 225);
+  --card-foreground: oklch(0.24 0.06 262);
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.23 0.035 225);
-  --primary: oklch(0.43 0.085 205);
+  --popover-foreground: oklch(0.24 0.06 262);
+  --primary: oklch(0.47 0.17 258);
   --primary-foreground: oklch(0.985 0.005 195);
-  --secondary: oklch(0.945 0.018 195);
-  --secondary-foreground: oklch(0.3 0.06 210);
-  --muted: oklch(0.955 0.01 195);
-  --muted-foreground: oklch(0.5 0.03 220);
-  --accent: oklch(0.93 0.035 190);
-  --accent-foreground: oklch(0.28 0.06 210);
+  --secondary: oklch(0.945 0.025 245);
+  --secondary-foreground: oklch(0.32 0.1 260);
+  --muted: oklch(0.957 0.012 245);
+  --muted-foreground: oklch(0.5 0.04 255);
+  --accent: oklch(0.92 0.05 235);
+  --accent-foreground: oklch(0.3 0.1 260);
   --destructive: oklch(0.56 0.2 27);
   --destructive-foreground: oklch(0.985 0.005 195);
   --success: oklch(0.6 0.12 160);
@@ -107,10 +107,10 @@
   --google: oklch(1 0 0);
   --google-foreground: oklch(0.238 0 0);
   --google-border: oklch(0.563 0.004 160);
-  --border: oklch(0.9 0.015 200);
-  --input: oklch(0.88 0.018 200);
-  --ring: oklch(0.55 0.09 205);
-  --shadow-card: 0 1px 2px oklch(0.23 0.035 225 / 6%), 0 8px 24px -12px oklch(0.23 0.035 225 / 18%);
+  --border: oklch(0.9 0.02 245);
+  --input: oklch(0.88 0.025 245);
+  --ring: oklch(0.6 0.15 250);
+  --shadow-card: 0 1px 2px oklch(0.24 0.06 262 / 6%), 0 8px 24px -12px oklch(0.24 0.06 262 / 18%);
   --chart-1: oklch(0.646 0.222 41.116);
   --chart-2: oklch(0.6 0.118 184.704);
   --chart-3: oklch(0.398 0.07 227.392);
@@ -209,19 +209,36 @@
   }
   .grid-paper {
     background-image:
-      linear-gradient(to right, oklch(0.43 0.085 205 / 7%) 1px, transparent 1px),
-      linear-gradient(to bottom, oklch(0.43 0.085 205 / 7%) 1px, transparent 1px);
+      linear-gradient(to right, oklch(0.47 0.17 258 / 7%) 1px, transparent 1px),
+      linear-gradient(to bottom, oklch(0.47 0.17 258 / 7%) 1px, transparent 1px);
     background-size: 28px 28px;
   }
   .qr-label {
     display: flex;
     align-items: center;
-    gap: 0.75rem;
+    gap: 1rem;
     border: 1px dashed var(--color-border);
     border-radius: var(--radius-md);
     background-color: var(--color-card);
-    padding: 0.75rem;
+    padding: 1rem;
     break-inside: avoid;
+    font-size: 0.875rem;
+    line-height: 1.35;
+  }
+  .qr-label svg {
+    flex-shrink: 0;
+    width: 9rem;
+    height: 9rem;
+  }
+  .qr-label-name {
+    font-family: var(--font-display);
+    font-size: 1.25em;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+  .qr-label-code {
+    font-size: 1.15em;
+    font-weight: 600;
   }
 }
 
@@ -232,7 +249,23 @@
   body {
     background-color: white;
   }
+  /* Two labels across, four down: eight large labels on an A4 sheet. */
+  @page {
+    size: A4;
+    margin: 10mm;
+  }
   .qr-label {
     border-style: solid;
+    border-color: black;
+    height: 64mm;
+    gap: 5mm;
+    padding: 5mm;
+    font-size: 11pt;
+    color: black;
+    overflow: hidden;
+  }
+  .qr-label svg {
+    width: 50mm;
+    height: 50mm;
   }
 }

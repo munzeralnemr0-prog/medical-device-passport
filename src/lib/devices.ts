@@ -57,6 +57,29 @@ export function nextDeviceCode(codes: Iterable<string | null | undefined>) {
   return best.prefix + String(Number(best.digits) + 1).padStart(best.digits.length, "0");
 }
 
+export type CalibrationChange =
+  | { kind: "none" }
+  | { kind: "insert"; performed_at: string; next_due: string | null }
+  | { kind: "update"; next_due: string | null };
+
+/**
+ * What the calibration dates on the device form mean for its history: a new date adds a
+ * calibration record, the same date only moves that record's next due date.
+ */
+export function calibrationChange(
+  latest: { performed_at: string; next_due: string | null } | null,
+  form: { performed_at: string; next_due: string },
+): CalibrationChange {
+  if (!form.performed_at) return { kind: "none" };
+  const next_due = form.next_due || null;
+  if (latest && latest.performed_at.slice(0, 10) === form.performed_at) {
+    return (latest.next_due?.slice(0, 10) ?? null) === next_due
+      ? { kind: "none" }
+      : { kind: "update", next_due };
+  }
+  return { kind: "insert", performed_at: form.performed_at, next_due };
+}
+
 export function formatDate(iso: string | null | undefined) {
   if (!iso) return "—";
   const [y, m, d] = iso.slice(0, 10).split("-");

@@ -53,7 +53,6 @@ const INFO_FIELDS = [
   "manufacturer",
   "model",
   "department",
-  "location",
   "supplier",
   "purchase_date",
   "warranty_end",
