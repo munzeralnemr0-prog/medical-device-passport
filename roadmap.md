@@ -8,3 +8,5 @@
 - [x] Team page (admin grants engineer access)
 - [x] Matched import to AKD_QR_Envanter.xlsx (device code = Equipment_ID) and loaded its 860 devices
 - [x] Devices page and add-device form opened signed in; new devices take the next code
+- [x] Calibration dates replace Konum in the device form; home title, blue brand colors, hospital logo and photo
+- [x] Printed QR labels look like the labels on the site (large code with logo, readable text)

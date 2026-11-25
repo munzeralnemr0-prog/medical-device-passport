@@ -104,7 +104,9 @@ function LabelsPage() {
                 <p className="qr-label-name mt-1">{device.name}</p>
                 {device.device_code && <p className="qr-label-code font-mono">{device.device_code}</p>}
                 {device.model && <p>{device.model}</p>}
-                {device.serial_number && <p className="font-mono">SN: {device.serial_number}</p>}
+                {device.serial_number && (
+                  <p className="font-mono [overflow-wrap:anywhere]">SN:&nbsp;{device.serial_number}</p>
+                )}
                 {device.department && <p>{device.department}</p>}
                 <p className="mt-1 text-[0.85em]">{t.labels.scan}</p>
               </div>

@@ -239,6 +239,7 @@
   .qr-label-code {
     font-size: 1.15em;
     font-weight: 600;
+    white-space: nowrap;
   }
 }
 
@@ -249,7 +250,7 @@
   body {
     background-color: white;
   }
-  /* Two labels across, four down: eight large labels on an A4 sheet. */
+  /* Printed labels keep the look they have on screen: two across on an A4 sheet. */
   @page {
     size: A4;
     margin: 10mm;
@@ -257,15 +258,13 @@
   .qr-label {
     border-style: solid;
     border-color: black;
-    height: 64mm;
-    gap: 5mm;
-    padding: 5mm;
-    font-size: 11pt;
+    gap: 4mm;
+    padding: 4mm;
+    font-size: 10pt;
     color: black;
-    overflow: hidden;
   }
   .qr-label svg {
-    width: 50mm;
-    height: 50mm;
+    width: 36mm;
+    height: 36mm;
   }
 }
