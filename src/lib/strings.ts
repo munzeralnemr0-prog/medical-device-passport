@@ -13,7 +13,10 @@ export const t = {
     cta: "Mühendis girişi",
     steps: [
       { title: "Benzersiz kod", text: "Her cihaz kendine ait bir QR kod alır." },
-      { title: "Cihaz üzerinde etiket", text: "Yazdırılır, görünür ve güvenli bir yere yapıştırılır." },
+      {
+        title: "Cihaz üzerinde etiket",
+        text: "Yazdırılır, görünür ve güvenli bir yere yapıştırılır.",
+      },
       { title: "Okut ve gör", text: "Cihaz sayfası ve geçmişi saniyeler içinde açılır." },
     ],
     sampleDevice: "EKG Cihazı",
@@ -34,6 +37,25 @@ export const t = {
     toSignIn: "Hesabınız var mı? Giriş yapın",
     checkEmail: "E-postanıza bir onay bağlantısı gönderdik. Bağlantıyı açıp giriş yapın.",
     failed: "Giriş yapılamadı. Bilgileri kontrol edip tekrar deneyin.",
+    forgotPassword: "Şifremi unuttum",
+    forgotTitle: "Şifreyi sıfırla",
+    forgotSubtitle:
+      "Hesabınıza bağlı e-posta adresini girin. Kayıtlı bir hesap varsa sıfırlama bağlantısı gönderilir.",
+    forgotSubmit: "Sıfırlama bağlantısı gönder",
+    forgotSent:
+      "Bu e-posta adresine kayıtlı bir hesap varsa, şifre sıfırlama bağlantısı gönderildi. Gelen kutunuzu ve spam klasörünü kontrol edin.",
+    backToSignIn: "Girişe dön",
+    resetTitle: "Yeni şifre belirleyin",
+    resetSubtitle: "Hesabınız için yeni bir şifre seçin.",
+    resetPassword: "Yeni şifre",
+    resetConfirm: "Yeni şifre (tekrar)",
+    resetSubmit: "Şifreyi güncelle",
+    resetMismatch: "Şifreler eşleşmiyor.",
+    resetTooShort: "Şifre en az 8 karakter olmalıdır.",
+    resetSuccess: "Şifreniz güncellendi.",
+    resetInvalid:
+      "Bu sıfırlama bağlantısı geçersiz veya süresi dolmuş. Lütfen yeni bir bağlantı isteyin.",
+    resetFailed: "Şifre güncellenemedi. Lütfen tekrar deneyin.",
     backHome: "Ana sayfaya dön",
     signOut: "Çıkış yap",
   },
@@ -134,7 +156,8 @@ export const t = {
     needName: "Önce «Cihaz adı» sütununu eşleştirin.",
     confirm: (n: number) => `${n} cihazı aktar`,
     importing: "Aktarılıyor…",
-    done: (saved: number, skipped: number) => `${saved} cihaz kaydedildi, ${skipped} satır atlandı.`,
+    done: (saved: number, skipped: number) =>
+      `${saved} cihaz kaydedildi, ${skipped} satır atlandı.`,
     failed: "Aktarım bir hata nedeniyle durdu.",
     goDevices: "Cihazları göster",
   },

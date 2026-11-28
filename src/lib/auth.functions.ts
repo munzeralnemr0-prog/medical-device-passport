@@ -3,6 +3,7 @@ import { getRequest } from "@tanstack/react-start/server";
 import { createClient } from "@supabase/supabase-js";
 import { z } from "zod";
 
+import { resolveAppOrigin } from "@/lib/app-origin";
 import type { Database } from "@/integrations/supabase/types";
 
 const SITEVERIFY_URL = "https://challenges.cloudflare.com/turnstile/v0/siteverify";
@@ -23,7 +24,16 @@ const credentials = z.object({
   password: z.string().min(8).max(200),
   token: z.string().min(1).max(4096),
 });
-const signUpInput = credentials.extend({ fullName: z.string().trim().min(1).max(120) });
+const originField = z.string().trim().url().max(200);
+const signUpInput = credentials.extend({
+  fullName: z.string().trim().min(1).max(120),
+  origin: originField,
+});
+const resetInput = z.object({
+  email: z.string().trim().email().max(254),
+  token: z.string().min(1).max(4096),
+  origin: originField,
+});
 
 /** Verifies a Turnstile token with Cloudflare. Fails closed when the secret is missing in production. */
 async function verifyTurnstile(token: string, remoteIp: string | null): Promise<boolean> {
@@ -102,7 +112,7 @@ export const signUpWithTurnstile = createServerFn({ method: "POST" })
       return { ok: false, code: "captcha" };
     }
     try {
-      const origin = new URL(request.url).origin;
+      const origin = resolveAppOrigin(data.origin, request.url);
       const { data: auth, error } = await authClient().auth.signUp({
         email: data.email,
         password: data.password,
@@ -121,4 +131,24 @@ export const signUpWithTurnstile = createServerFn({ method: "POST" })
       console.error(error);
       return { ok: false, code: "unavailable" };
     }
+  });
+
+/** Turnstile check first, then a password-reset email. Always returns ok after a valid captcha so accounts are not enumerated. */
+export const requestPasswordReset = createServerFn({ method: "POST" })
+  .validator((input: unknown) => resetInput.parse(input))
+  .handler(async ({ data }): Promise<AuthResult> => {
+    const request = getRequest();
+    if (!(await verifyTurnstile(data.token, request.headers.get("cf-connecting-ip")))) {
+      return { ok: false, code: "captcha" };
+    }
+    try {
+      const origin = resolveAppOrigin(data.origin, request.url);
+      const { error } = await authClient().auth.resetPasswordForEmail(data.email, {
+        redirectTo: `${origin}/reset-password`,
+      });
+      if (error) console.error("[auth] resetPasswordForEmail", error.message);
+    } catch (error) {
+      console.error(error);
+    }
+    return { ok: true, tokens: null };
   });
