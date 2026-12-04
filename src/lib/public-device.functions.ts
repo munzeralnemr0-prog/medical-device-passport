@@ -8,7 +8,7 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 // Public by design: anyone who scans a label may read that one device.
 export const getPublicDevice = createServerFn({ method: "GET" })
-  .inputValidator((input: { id: string }) => ({ id: String(input.id) }))
+  .validator((input: { id: string }) => ({ id: String(input.id) }))
   .handler(async ({ data }): Promise<PublicDevice | null> => {
     if (!UUID.test(data.id)) return null;
     const key = process.env["SUPABASE_PUBLISHABLE_KEY"]!;

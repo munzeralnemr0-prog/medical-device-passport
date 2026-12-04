@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { QRCodeSVG } from "qrcode.react";
 import { ArrowRight } from "lucide-react";
 
-import building from "@/assets/akademi-hastanesi-bina.png.asset.json";
+import building from "@/assets/akademi-hastanesi-bina.png";
 import { Brand } from "@/components/brand";
 import { StatusBadge } from "@/components/status-badge";
 import { Button } from "@/components/ui/button";
@@ -56,7 +56,7 @@ function Index() {
 
         <div className="mx-auto w-full max-w-md">
           <img
-            src={building.url}
+            src={building}
             alt={HOSPITAL_NAME}
             width={500}
             height={300}

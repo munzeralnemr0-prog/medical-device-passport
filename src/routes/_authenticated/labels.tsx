@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { QRCodeSVG } from "qrcode.react";
 
-import logo from "@/assets/akademi-logo.png.asset.json";
+import logo from "@/assets/akademi-logo.png";
 import { Printer, TriangleAlert } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -21,7 +21,7 @@ function LabelsPage() {
   const [department, setDepartment] = useState("");
   const [search, setSearch] = useState("");
   const origin = window.location.origin;
-  const isPreview = /localhost|127\.0\.0\.1|preview--|lovableproject/.test(window.location.host);
+  const isPreview = /localhost|127\.0\.0\.1/.test(window.location.host);
 
   const departments = useMemo(
     () => [...new Set(devices.map((d) => d.department).filter((d): d is string => !!d))].sort(),
@@ -97,7 +97,7 @@ function LabelsPage() {
                 level="H"
                 bgColor="#ffffff"
                 fgColor="#000000"
-                imageSettings={{ src: logo.url, width: 42, height: 42, excavate: true }}
+                imageSettings={{ src: logo, width: 42, height: 42, excavate: true }}
               />
               <div className="min-w-0">
                 <p className="font-medium">{HOSPITAL_NAME}</p>
