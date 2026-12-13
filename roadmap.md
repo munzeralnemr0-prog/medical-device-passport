@@ -10,3 +10,6 @@
 - [x] Devices page and add-device form opened signed in; new devices take the next code
 - [x] Calibration dates replace Konum in the device form; home title, blue brand colors, hospital logo and photo
 - [x] Printed QR labels look like the labels on the site (large code with logo, readable text)
+- [x] Set every current device's latest calibration to 01/02/2026 with next calibration 01/02/2027
+- [x] Let staff rename a department across all its devices
+- [x] Let staff choose small, standard or large QR labels before printing

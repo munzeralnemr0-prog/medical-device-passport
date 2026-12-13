@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo, useState, type CSSProperties } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { QRCodeSVG } from "qrcode.react";
@@ -7,9 +7,19 @@ import logo from "@/assets/akademi-logo.png.asset.json";
 import { Printer, TriangleAlert } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { devicesQuery, deviceUrl } from "@/lib/devices";
+import { LABEL_SIZES, LABEL_SIZE_IDS, type LabelSize } from "@/lib/labels";
 import { staffHead } from "@/lib/staff-head";
 import { HOSPITAL_NAME, t } from "@/lib/strings";
+import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_authenticated/labels")({
   head: () => staffHead(t.labels.title, t.labels.lead),
@@ -20,8 +30,18 @@ function LabelsPage() {
   const { data: devices = [], isLoading } = useQuery(devicesQuery);
   const [department, setDepartment] = useState("");
   const [search, setSearch] = useState("");
+  const [printOpen, setPrintOpen] = useState(false);
+  const [labelSize, setLabelSize] = useState<LabelSize>("standard");
   const origin = window.location.origin;
   const isPreview = /localhost|127\.0\.0\.1|preview--|lovableproject/.test(window.location.host);
+  const size = LABEL_SIZES[labelSize];
+  const labelStyle = {
+    "--label-columns": size.columns,
+    "--label-qr-size": `${size.qrMm}mm`,
+    "--label-font-size": `${size.fontPt}pt`,
+    "--label-padding": `${size.paddingMm}mm`,
+    "--label-gap": `${size.gapMm}mm`,
+  } as CSSProperties;
 
   const departments = useMemo(
     () => [...new Set(devices.map((d) => d.department).filter((d): d is string => !!d))].sort(),
@@ -39,6 +59,11 @@ function LabelsPage() {
     );
   }, [devices, department, search]);
 
+  function printLabels() {
+    setPrintOpen(false);
+    window.setTimeout(() => window.print(), 0);
+  }
+
   return (
     <>
       <div className="no-print">
@@ -49,7 +74,7 @@ function LabelsPage() {
               {t.labels.lead} · {t.list.count(shown.length)}
             </p>
           </div>
-          <Button onClick={() => window.print()} disabled={shown.length === 0}>
+          <Button onClick={() => setPrintOpen(true)} disabled={shown.length === 0}>
             <Printer />
             {t.labels.print}
           </Button>
@@ -88,7 +113,7 @@ function LabelsPage() {
       ) : shown.length === 0 ? (
         <p className="py-16 text-center text-muted-foreground">{t.list.noMatch}</p>
       ) : (
-        <div className="mt-6 grid gap-3 md:grid-cols-2 print:mt-0 print:grid-cols-2 print:gap-[4mm]">
+        <div className="labels-grid mt-6 print:mt-0" style={labelStyle}>
           {shown.map((device) => (
             <div key={device.id} className="qr-label">
               <QRCodeSVG
@@ -114,6 +139,38 @@ function LabelsPage() {
           ))}
         </div>
       )}
+
+      <Dialog open={printOpen} onOpenChange={setPrintOpen}>
+        <DialogContent className="no-print sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>{t.labels.sizeTitle}</DialogTitle>
+            <DialogDescription>{t.labels.sizeLead}</DialogDescription>
+          </DialogHeader>
+          <div className="grid gap-2">
+            {LABEL_SIZE_IDS.map((id) => (
+              <Button
+                key={id}
+                type="button"
+                variant="outline"
+                aria-pressed={labelSize === id}
+                className={cn(
+                  "h-auto justify-start px-4 py-3",
+                  labelSize === id && "border-primary bg-accent text-accent-foreground",
+                )}
+                onClick={() => setLabelSize(id)}
+              >
+                {t.labels.sizes[id]}
+              </Button>
+            ))}
+          </div>
+          <DialogFooter>
+            <Button type="button" onClick={printLabels}>
+              <Printer />
+              {t.labels.printSelected}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </>
   );
 }

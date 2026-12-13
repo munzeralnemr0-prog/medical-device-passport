@@ -138,10 +138,26 @@ export const t = {
     failed: "Aktarım bir hata nedeniyle durdu.",
     goDevices: "Cihazları göster",
   },
+  departments: {
+    manage: "Bölümleri yönet",
+    title: "Bölüm adlarını düzenle",
+    lead: "Bir bölümün adını değiştirdiğinizde o bölümdeki tüm cihazlar güncellenir.",
+    emptyName: "Bölüm adı boş olamaz.",
+    exists: "Bu adda başka bir bölüm zaten var.",
+    saved: (name: string) => `«${name}» bölümü güncellendi.`,
+  },
   labels: {
     title: "QR etiketleri",
     lead: "Etiketleri yazdırın ve her etiketi kendi cihazına yapıştırın.",
     print: "Yazdır",
+    sizeTitle: "Etiket boyutunu seçin",
+    sizeLead: "Küçük cihazlar için daha küçük bir etiket seçebilirsiniz.",
+    sizes: {
+      small: "Küçük · sayfada 3 sütun",
+      standard: "Standart · sayfada 2 sütun",
+      large: "Büyük · sayfada tek sütun",
+    },
+    printSelected: "Bu boyutta yazdır",
     previewWarning:
       "Şu anda önizleme adresini kullanıyorsunuz. Kodların kalıcı çalışması için önce siteyi yayınlayın, etiketleri yayınlanan adresten yazdırın.",
     scan: "Cihaz geçmişi için okutun",

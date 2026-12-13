@@ -1,8 +1,9 @@
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { FileSpreadsheet, Pencil, Plus, Printer } from "lucide-react";
+import { FileSpreadsheet, FolderPen, Pencil, Plus, Printer } from "lucide-react";
 
+import { DepartmentManagerDialog } from "@/components/department-manager-dialog";
 import { DeviceFormDialog } from "@/components/device-form-dialog";
 import { StatusBadge } from "@/components/status-badge";
 import { Button } from "@/components/ui/button";
@@ -24,6 +25,7 @@ function DevicesPage() {
   const [status, setStatus] = useState("");
   const [page, setPage] = useState(0);
   const [formOpen, setFormOpen] = useState(false);
+  const [departmentsOpen, setDepartmentsOpen] = useState(false);
   const [editing, setEditing] = useState<Device | null>(null);
 
   const departments = useMemo(
@@ -62,6 +64,10 @@ function DevicesPage() {
           <p className="text-sm text-muted-foreground">{t.list.count(filtered.length)}</p>
         </div>
         <div className="flex flex-wrap gap-2">
+          <Button variant="outline" onClick={() => setDepartmentsOpen(true)}>
+            <FolderPen />
+            {t.departments.manage}
+          </Button>
           <Button asChild variant="outline">
             <Link to="/import">
               <FileSpreadsheet />
@@ -204,6 +210,7 @@ function DevicesPage() {
         </div>
       )}
 
+      <DepartmentManagerDialog open={departmentsOpen} onOpenChange={setDepartmentsOpen} devices={devices} />
       <DeviceFormDialog
         open={formOpen}
         onOpenChange={setFormOpen}
