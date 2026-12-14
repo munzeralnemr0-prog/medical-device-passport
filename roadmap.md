@@ -13,3 +13,6 @@
 - [x] Set every current device's latest calibration to 01/02/2026 with next calibration 01/02/2027
 - [x] Let staff rename a department across all its devices
 - [x] Let staff choose small, standard or large QR labels before printing
+- [x] Make QR labels resolve to the public site even when printed from preview
+- [x] Add persistent departments and offer them in the device form and department filters
+- [x] Verify public QR pages and department creation in the browser

@@ -9,6 +9,7 @@ import { StatusBadge } from "@/components/status-badge";
 import { Button } from "@/components/ui/button";
 import { devicesQuery, STATUSES, type Device, type DeviceStatus } from "@/lib/devices";
 import { staffHead } from "@/lib/staff-head";
+import { departmentsQuery, departmentNames } from "@/lib/departments";
 import { t } from "@/lib/strings";
 
 export const Route = createFileRoute("/_authenticated/devices")({
@@ -20,6 +21,7 @@ const PAGE = 50;
 
 function DevicesPage() {
   const { data: devices = [], isLoading, error } = useQuery(devicesQuery);
+  const { data: catalog = [] } = useQuery(departmentsQuery);
   const [search, setSearch] = useState("");
   const [department, setDepartment] = useState("");
   const [status, setStatus] = useState("");
@@ -29,11 +31,8 @@ function DevicesPage() {
   const [editing, setEditing] = useState<Device | null>(null);
 
   const departments = useMemo(
-    () =>
-      [...new Set(devices.map((d) => d.department).filter((d): d is string => !!d))].sort((a, b) =>
-        a.localeCompare(b, t.lang),
-      ),
-    [devices],
+    () => departmentNames(catalog, devices),
+    [catalog, devices],
   );
   const filtered = useMemo(() => {
     const q = search.trim().toLocaleLowerCase(t.lang);

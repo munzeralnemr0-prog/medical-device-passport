@@ -12,6 +12,11 @@ describe("device QR address", () => {
     expect(a).toBe("https://example.com/d/11111111-1111-1111-1111-111111111111");
     expect(b).not.toBe(a);
   });
+  it("opens the public device page for labels created in preview", () => {
+    for (const origin of ["http://localhost:8080", "https://id-preview--project.lovable.app", "https://id-preview-6--project.lovable.app", "https://preview-ab12--project.lovable.app"]) {
+      expect(deviceUrl(origin, "device-id")).toBe("https://medical-device-passport.lovable.app/d/device-id");
+    }
+  });
 });
 
 describe("new device code", () => {

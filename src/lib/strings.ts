@@ -140,7 +140,10 @@ export const t = {
   },
   departments: {
     manage: "Bölümleri yönet",
-    title: "Bölüm adlarını düzenle",
+    title: "Bölümleri yönet",
+    add: "Yeni bölüm ekle",
+    newName: "Yeni bölüm adı",
+    added: "Yeni bölüm eklendi.",
     lead: "Bir bölümün adını değiştirdiğinizde o bölümdeki tüm cihazlar güncellenir.",
     emptyName: "Bölüm adı boş olamaz.",
     exists: "Bu adda başka bir bölüm zaten var.",
@@ -159,7 +162,7 @@ export const t = {
     },
     printSelected: "Bu boyutta yazdır",
     previewWarning:
-      "Şu anda önizleme adresini kullanıyorsunuz. Kodların kalıcı çalışması için önce siteyi yayınlayın, etiketleri yayınlanan adresten yazdırın.",
+      "Etiketlerdeki QR kodları önizleme yerine yayınlanan siteyi açar. Daha önce önizleme adresiyle yazdırılan etiketleri yeniden yazdırın.",
     scan: "Cihaz geçmişi için okutun",
   },
   team: {

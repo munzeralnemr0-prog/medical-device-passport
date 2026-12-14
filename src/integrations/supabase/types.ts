@@ -14,13 +14,29 @@ export type Database = {
   }
   public: {
     Tables: {
+      departments: {
+        Row: {
+          id: string
+          name: string
+        }
+        ComputedFields: never
+        Insert: {
+          id?: string
+          name: string
+        }
+        Update: {
+          id?: string
+          name?: string
+        }
+        Relationships: []
+      }
       devices: {
         Row: {
           asset_number: string | null
           created_at: string
           department: string | null
           device_code: string | null
-          extra: Json
+          extra: NonNullable<Json>
           id: string
           location: string | null
           manufacturer: string | null
@@ -34,12 +50,13 @@ export type Database = {
           updated_at: string
           warranty_end: string | null
         }
+        ComputedFields: never
         Insert: {
           asset_number?: string | null
           created_at?: string
           department?: string | null
           device_code?: string | null
-          extra?: Json
+          extra?: NonNullable<Json>
           id?: string
           location?: string | null
           manufacturer?: string | null
@@ -58,7 +75,7 @@ export type Database = {
           created_at?: string
           department?: string | null
           device_code?: string | null
-          extra?: Json
+          extra?: NonNullable<Json>
           id?: string
           location?: string | null
           manufacturer?: string | null
@@ -87,6 +104,7 @@ export type Database = {
           result: string | null
           type: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by?: string | null
@@ -128,6 +146,7 @@ export type Database = {
           full_name: string | null
           id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email?: string | null
@@ -148,6 +167,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           role: Database["public"]["Enums"]["app_role"]

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
@@ -13,6 +13,7 @@ import {
 import { supabase } from "@/integrations/supabase/client";
 import type { Device } from "@/lib/devices";
 import { t } from "@/lib/strings";
+import { departmentsQuery, departmentNames, departmentNameError } from "@/lib/departments";
 
 type Props = {
   open: boolean;
@@ -22,6 +23,8 @@ type Props = {
 
 export function DepartmentManagerDialog({ open, onOpenChange, devices }: Props) {
   const queryClient = useQueryClient();
+  const { data: catalog = [], error: catalogError } = useQuery({ ...departmentsQuery, enabled: open });
+  const [newName, setNewName] = useState("");
   const [drafts, setDrafts] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState("");
   const departments = useMemo(() => {
@@ -29,32 +32,48 @@ export function DepartmentManagerDialog({ open, onOpenChange, devices }: Props) 
     for (const device of devices) {
       if (device.department) counts.set(device.department, (counts.get(device.department) ?? 0) + 1);
     }
-    return [...counts].map(([name, count]) => ({ name, count })).sort((a, b) => a.name.localeCompare(b.name, t.lang));
-  }, [devices]);
+    return departmentNames(catalog, devices).map((name) => ({ name, count: counts.get(name) ?? 0 }));
+  }, [devices, catalog]);
 
   useEffect(() => {
     if (open) setDrafts(Object.fromEntries(departments.map(({ name }) => [name, name])));
   }, [open, departments]);
 
-  async function rename(original: string) {
-    const name = (drafts[original] ?? "").trim();
-    if (!name) {
-      toast.error(t.departments.emptyName);
-      return;
-    }
-    if (name === original) return;
-    if (departments.some(({ name: other }) => other !== original && other.toLocaleLowerCase(t.lang) === name.toLocaleLowerCase(t.lang))) {
-      toast.error(t.departments.exists);
-      return;
-    }
-    setBusy(original);
-    const { error } = await supabase.from("devices").update({ department: name }).eq("department", original);
+  function validate(name: string, original?: string) {
+    const error = departmentNameError(name, departments.map((d) => d.name), original);
+    if (error) toast.error(error === "empty" ? t.departments.emptyName : t.departments.exists);
+    return !error;
+  }
+
+  async function add() {
+    const name = newName.trim();
+    if (!validate(name)) return;
+    setBusy("adding");
+    const { error } = await supabase.from("departments").insert({ name });
     setBusy("");
     if (error) {
-      toast.error(t.common.error);
+      toast.error(error.code === "23505" ? t.departments.exists : t.common.error);
+      return;
+    }
+    setNewName("");
+    await queryClient.invalidateQueries({ queryKey: ["departments"] });
+    toast.success(t.departments.added);
+  }
+
+  async function rename(original: string) {
+    const name = (drafts[original] ?? "").trim();
+    if (!validate(name, original)) return;
+    if (name === original) return;
+    setBusy(original);
+    const registered = await supabase.from("departments").upsert({ name: original }, { onConflict: "name", ignoreDuplicates: true });
+    const { error } = registered.error ? registered : await supabase.from("departments").update({ name }).eq("name", original);
+    setBusy("");
+    if (error) {
+      toast.error(error.code === "23505" ? t.departments.exists : t.common.error);
       return;
     }
     await queryClient.invalidateQueries({ queryKey: ["devices"] });
+    await queryClient.invalidateQueries({ queryKey: ["departments"] });
     await queryClient.invalidateQueries({ queryKey: ["public-device"] });
     toast.success(t.departments.saved(name));
   }
@@ -66,6 +85,14 @@ export function DepartmentManagerDialog({ open, onOpenChange, devices }: Props) 
           <DialogTitle>{t.departments.title}</DialogTitle>
           <DialogDescription>{t.departments.lead}</DialogDescription>
         </DialogHeader>
+        <form className="flex items-end gap-2" onSubmit={(event) => { event.preventDefault(); void add(); }}>
+          <label className="grid min-w-0 flex-1 gap-1.5">
+            <span className="text-sm font-medium">{t.departments.newName}</span>
+            <input className="field" value={newName} maxLength={200} onChange={(event) => setNewName(event.target.value)} />
+          </label>
+          <Button type="submit" disabled={busy !== "" || !newName.trim()}>{t.departments.add}</Button>
+        </form>
+        {catalogError && <p className="text-sm text-destructive">{t.common.error}</p>}
         <div className="grid gap-3">
           {departments.map(({ name, count }) => (
             <div key={name} className="flex items-end gap-2">

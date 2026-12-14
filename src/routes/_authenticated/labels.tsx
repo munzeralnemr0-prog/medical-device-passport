@@ -15,7 +15,8 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { devicesQuery, deviceUrl } from "@/lib/devices";
+import { devicesQuery, deviceUrl, isPreviewOrigin, PUBLIC_DEVICE_ORIGIN } from "@/lib/devices";
+import { departmentsQuery, departmentNames } from "@/lib/departments";
 import { LABEL_SIZES, LABEL_SIZE_IDS, type LabelSize } from "@/lib/labels";
 import { staffHead } from "@/lib/staff-head";
 import { HOSPITAL_NAME, t } from "@/lib/strings";
@@ -28,12 +29,13 @@ export const Route = createFileRoute("/_authenticated/labels")({
 
 function LabelsPage() {
   const { data: devices = [], isLoading } = useQuery(devicesQuery);
+  const { data: catalog = [] } = useQuery(departmentsQuery);
   const [department, setDepartment] = useState("");
   const [search, setSearch] = useState("");
   const [printOpen, setPrintOpen] = useState(false);
   const [labelSize, setLabelSize] = useState<LabelSize>("standard");
-  const origin = window.location.origin;
-  const isPreview = /localhost|127\.0\.0\.1|preview--|lovableproject/.test(window.location.host);
+  const origin = PUBLIC_DEVICE_ORIGIN;
+  const isPreview = isPreviewOrigin(window.location.origin);
   const size = LABEL_SIZES[labelSize];
   const labelStyle = {
     "--label-columns": size.columns,
@@ -44,8 +46,8 @@ function LabelsPage() {
   } as CSSProperties;
 
   const departments = useMemo(
-    () => [...new Set(devices.map((d) => d.department).filter((d): d is string => !!d))].sort(),
-    [devices],
+    () => departmentNames(catalog, devices),
+    [catalog, devices],
   );
   const shown = useMemo(() => {
     const q = search.trim().toLocaleLowerCase(t.lang);
