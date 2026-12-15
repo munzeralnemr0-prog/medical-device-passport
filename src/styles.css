@@ -256,6 +256,15 @@
   .no-print {
     display: none !important;
   }
+  /* Dialogs and their backdrops never belong on a printed sheet. */
+  [role="dialog"],
+  [data-print-backdrop] {
+    display: none !important;
+  }
+  html,
+  body {
+    overflow: visible !important;
+  }
   body {
     background-color: white;
   }

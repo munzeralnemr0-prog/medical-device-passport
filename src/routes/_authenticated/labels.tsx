@@ -63,7 +63,15 @@ function LabelsPage() {
 
   function printLabels() {
     setPrintOpen(false);
-    window.setTimeout(() => window.print(), 0);
+    // Print only once the size dialog and its dark backdrop have left the page;
+    // printing while they fade out leaves the sheets washed out or blank.
+    const started = Date.now();
+    const waitForDialog = () => {
+      const open = document.querySelector('[role="dialog"], [data-print-backdrop]');
+      if (open && Date.now() - started < 2000) window.setTimeout(waitForDialog, 50);
+      else window.print();
+    };
+    window.setTimeout(waitForDialog, 50);
   }
 
   return (
