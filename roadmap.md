@@ -16,3 +16,4 @@
 - [x] Make QR labels resolve to the public site even when printed from preview
 - [x] Add persistent departments and offer them in the device form and department filters
 - [x] Verify public QR pages and department creation in the browser
+- [x] Remove the size hint and verify the new five-column print size

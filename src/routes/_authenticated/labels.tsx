@@ -10,7 +10,6 @@ import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
-  DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
@@ -125,7 +124,7 @@ function LabelsPage() {
       ) : (
         <div className="labels-grid mt-6 print:mt-0" style={labelStyle}>
           {shown.map((device) => (
-            <div key={device.id} className="qr-label">
+            <div key={device.id} className={cn("qr-label", labelSize === "mini" && "qr-label-compact")}>
               <QRCodeSVG
                 value={deviceUrl(origin, device.id)}
                 size={200}
@@ -151,10 +150,9 @@ function LabelsPage() {
       )}
 
       <Dialog open={printOpen} onOpenChange={setPrintOpen}>
-        <DialogContent className="no-print sm:max-w-md">
+        <DialogContent className="no-print sm:max-w-md" aria-describedby={undefined}>
           <DialogHeader>
             <DialogTitle>{t.labels.sizeTitle}</DialogTitle>
-            <DialogDescription>{t.labels.sizeLead}</DialogDescription>
           </DialogHeader>
           <div className="grid gap-2">
             {LABEL_SIZE_IDS.map((id) => (

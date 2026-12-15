@@ -239,6 +239,15 @@
     width: var(--label-qr-size, 9rem);
     height: var(--label-qr-size, 9rem);
   }
+  .qr-label-compact {
+    flex-direction: column;
+    justify-content: flex-start;
+    text-align: center;
+  }
+  .qr-label-compact > div {
+    width: 100%;
+    overflow-wrap: anywhere;
+  }
   .qr-label-name {
     font-family: var(--font-display);
     font-size: 1.25em;
@@ -268,7 +277,7 @@
   body {
     background-color: white;
   }
-  /* Printed labels keep the look they have on screen: two across on an A4 sheet. */
+  /* Printed labels keep the selected layout on an A4 sheet. */
   @page {
     size: A4;
     margin: 10mm;

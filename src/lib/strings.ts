@@ -154,8 +154,8 @@ export const t = {
     lead: "Etiketleri yazdırın ve her etiketi kendi cihazına yapıştırın.",
     print: "Yazdır",
     sizeTitle: "Etiket boyutunu seçin",
-    sizeLead: "Küçük cihazlar için daha küçük bir etiket seçebilirsiniz.",
     sizes: {
+      mini: "Çok küçük · sayfada 5 sütun",
       small: "Küçük · sayfada 3 sütun",
       standard: "Standart · sayfada 2 sütun",
       large: "Büyük · sayfada tek sütun",
