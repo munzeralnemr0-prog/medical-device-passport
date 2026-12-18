@@ -45,19 +45,21 @@ describe("department deletion", () => {
     expect(mocks.remove).not.toHaveBeenCalled();
   });
 
-  it("protects departments with devices", () => {
+  it("allows deleting a department with devices after confirmation", async () => {
     open([{ id: "device", department: "Test bölüm" } as Device]);
     fireEvent.click(screen.getByRole("button", { name: t.departments.deleteLabel("Test bölüm") }));
-    expect(mocks.error).toHaveBeenCalledWith(t.departments.deleteEmptyOnly);
-    expect(mocks.remove).not.toHaveBeenCalled();
-    expect(window.confirm).not.toHaveBeenCalled();
+    await waitFor(() => expect(mocks.success).toHaveBeenCalledWith(t.departments.deleted));
+    expect(mocks.remove).toHaveBeenCalledOnce();
+    expect(mocks.from).toHaveBeenCalledWith("departments");
+    expect(mocks.from).not.toHaveBeenCalledWith("devices");
+    expect(window.confirm).toHaveBeenCalledWith(t.departments.deleteConfirm("Test bölüm"));
   });
 
   it("does not report success when access rules prevent deletion", async () => {
     mocks.select.mockResolvedValue({ data: [], error: null });
     open();
     fireEvent.click(screen.getByRole("button", { name: t.departments.deleteLabel("Test bölüm") }));
-    await waitFor(() => expect(mocks.error).toHaveBeenCalledWith(t.departments.deleteEmptyOnly));
+    await waitFor(() => expect(mocks.error).toHaveBeenCalledWith(t.common.error));
     expect(mocks.success).not.toHaveBeenCalled();
   });
 });

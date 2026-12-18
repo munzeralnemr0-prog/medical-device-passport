@@ -149,8 +149,7 @@ export const t = {
     exists: "Bu adda başka bir bölüm zaten var.",
     saved: (name: string) => `«${name}» bölümü güncellendi.`,
     deleteLabel: (name: string) => `«${name}» bölümünü sil`,
-    deleteConfirm: (name: string) => `«${name}» bölümü silinsin mi?`,
-    deleteEmptyOnly: "Yalnızca boş bölümler silinebilir. Önce cihazları başka bir bölüme taşıyın.",
+    deleteConfirm: (name: string) => `«${name}» bölümü silinsin mi? Cihazlar ve geçmiş kayıtları silinmez; bölüm alanı boş bırakılır. Cihazları daha sonra başka bir bölüme atayabilirsiniz.`,
     deleted: "Bölüm silindi.",
   },
   labels: {

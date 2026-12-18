@@ -78,22 +78,19 @@ export function DepartmentManagerDialog({ open, onOpenChange, devices }: Props) 
     toast.success(t.departments.saved(name));
   }
 
-  async function remove(name: string, count: number) {
-    if (count > 0) {
-      toast.error(t.departments.deleteEmptyOnly);
-      return;
-    }
+  async function remove(name: string) {
     if (!window.confirm(t.departments.deleteConfirm(name))) return;
     setBusy(name);
     try {
       const { data, error } = await supabase.from("departments").delete().eq("name", name).select("id");
       if (error || !data?.length) {
-        toast.error(error?.code === "23503" || (!error && !data?.length) ? t.departments.deleteEmptyOnly : t.common.error);
-        await queryClient.invalidateQueries({ queryKey: ["devices"] });
+        toast.error(t.common.error);
       } else {
         toast.success(t.departments.deleted);
       }
       await queryClient.invalidateQueries({ queryKey: ["departments"] });
+      await queryClient.invalidateQueries({ queryKey: ["devices"] });
+      await queryClient.invalidateQueries({ queryKey: ["public-device"] });
     } catch {
       toast.error(t.common.error);
     } finally {
@@ -141,9 +138,9 @@ export function DepartmentManagerDialog({ open, onOpenChange, devices }: Props) 
                 type="button"
                 variant="destructive"
                 aria-label={t.departments.deleteLabel(name)}
-                title={count > 0 ? t.departments.deleteEmptyOnly : t.departments.deleteLabel(name)}
+                title={t.departments.deleteLabel(name)}
                 disabled={busy !== ""}
-                onClick={() => void remove(name, count)}
+                onClick={() => void remove(name)}
               >
                 {t.common.delete}
               </Button>

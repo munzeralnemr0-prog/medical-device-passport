@@ -29,6 +29,13 @@
       "when": 1797581631494,
       "tag": "0003_allow_empty_department_deletion",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797581728505,
+      "tag": "0004_preserve_devices_when_deleting_department",
+      "breakpoints": true
     }
   ]
 }
