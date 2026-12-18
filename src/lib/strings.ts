@@ -148,6 +148,10 @@ export const t = {
     emptyName: "Bölüm adı boş olamaz.",
     exists: "Bu adda başka bir bölüm zaten var.",
     saved: (name: string) => `«${name}» bölümü güncellendi.`,
+    deleteLabel: (name: string) => `«${name}» bölümünü sil`,
+    deleteConfirm: (name: string) => `«${name}» bölümü silinsin mi?`,
+    deleteEmptyOnly: "Yalnızca boş bölümler silinebilir. Önce cihazları başka bir bölüme taşıyın.",
+    deleted: "Bölüm silindi.",
   },
   labels: {
     title: "QR etiketleri",
