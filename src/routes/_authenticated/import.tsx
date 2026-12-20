@@ -12,6 +12,8 @@ import {
   cellText,
   deviceKey,
   guessHeaderIndex,
+  mergeImportDevice,
+  type ImportDevice,
   IMPORT_FIELDS,
   type Cell,
   type ImportField,
@@ -128,16 +130,25 @@ function ImportPage() {
   }
 
   async function runImport() {
-    if (!result || result.valid.length === 0) return;
+    if (!result || result.valid.length + result.updates.length === 0) return;
     setBusy(true);
     let saved = 0;
     let failed = false;
-    const rows = result.valid.map((v) => v.device);
+    const existing = new Map(devices.map((device) => [deviceKey(device), device]));
+    const rows = [...result.valid, ...result.updates].map(({ device }) => {
+      const current = existing.get(deviceKey(device));
+      if (!current) return device;
+      return mergeImportDevice(
+        { ...current, status: current.status as ImportDevice["status"], extra: (current.extra ?? {}) as Record<string, string> },
+        device,
+        mapping,
+      );
+    });
     for (let i = 0; i < rows.length; i += BATCH) {
       // The database refuses a repeated device code, so a retried import cannot duplicate.
       const { data, error } = await supabase
         .from("devices")
-        .upsert(rows.slice(i, i + BATCH), { onConflict: "device_code", ignoreDuplicates: true })
+        .upsert(rows.slice(i, i + BATCH), { onConflict: "device_code", ignoreDuplicates: false })
         .select("id");
       if (error) {
         console.error(error);
@@ -147,6 +158,7 @@ function ImportPage() {
       saved += data.length;
     }
     await queryClient.invalidateQueries({ queryKey: ["devices"] });
+    await queryClient.invalidateQueries({ queryKey: ["public-device"] });
     setBusy(false);
     const message = t.imp.done(saved, result.total - saved);
     if (failed) toast.error(`${t.imp.failed} ${message}`);
@@ -156,7 +168,7 @@ function ImportPage() {
     setFileName("");
   }
 
-  const preview = result?.valid.slice(0, 8) ?? [];
+  const preview = result ? [...result.updates, ...result.valid].slice(0, 8) : [];
   const shownFields = IMPORT_FIELDS.filter((f) => mapping[f] !== undefined);
 
   return (
@@ -245,11 +257,12 @@ function ImportPage() {
             </p>
           ) : (
             <>
-              <div className="mt-5 grid grid-cols-3 gap-3">
+              <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
                 {(
                   [
                     [t.imp.total, result.total],
                     [t.imp.valid, result.valid.length],
+                    [t.imp.updated, result.updates.length],
                     [t.imp.skipped, result.skipped.length],
                   ] as const
                 ).map(([label, value]) => (
@@ -305,10 +318,10 @@ function ImportPage() {
               <Button
                 size="lg"
                 className="mt-6"
-                disabled={busy || !devicesReady || result.valid.length === 0}
+                disabled={busy || !devicesReady || result.valid.length + result.updates.length === 0}
                 onClick={runImport}
               >
-                {busy ? t.imp.importing : t.imp.confirm(result.valid.length)}
+                {busy ? t.imp.importing : t.imp.confirm(result.valid.length + result.updates.length)}
               </Button>
             </>
           )}

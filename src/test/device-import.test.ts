@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { autoMap, buildImport, parseDate, type Cell } from "@/lib/device-import";
+import { autoMap, buildImport, mergeImportDevice, parseDate, type Cell } from "@/lib/device-import";
 import { deviceUrl, nextDeviceCode } from "@/lib/devices";
 
 const row = (...values: unknown[]): Cell[] => values.map((v) => ({ v }));
@@ -72,7 +72,6 @@ describe("spreadsheet import", () => {
       manufacturer: 4,
       serial_number: 5,
       department: 6,
-      notes: 10,
     });
     const grid = [
       row(...headers),
@@ -87,7 +86,9 @@ describe("spreadsheet import", () => {
       status: "active",
       extra: { "ETİKET NO": "M2609906" },
     });
-    expect(result.skipped).toEqual([{ row: 3, reason: "alreadyExists" }]);
+    expect(result.updates).toHaveLength(1);
+    expect(result.updates[0]?.device.device_code).toBe("AKD-000006");
+    expect(result.skipped).toEqual([]);
   });
 
   it("keeps unmapped columns as extra information", () => {
@@ -132,5 +133,26 @@ describe("calibration dates on the device form", () => {
     const { calibrationChange } = await import("@/lib/devices");
     expect(calibrationChange(latest, { performed_at: "2026-03-12", next_due: "2027-03-12" })).toEqual({ kind: "none" });
     expect(calibrationChange(null, { performed_at: "", next_due: "" })).toEqual({ kind: "none" });
+  });
+});
+
+describe("existing device spreadsheet updates", () => {
+  it("updates by device code, skips duplicate rows and adds new codes", () => {
+    const grid = [row("Equipment ID", "CİHAZ", "DEMİRBAŞ NUMARASI"), row("AKD-000001", "Monitor", "2001"), row("AKD-000001", "Monitor", "2002"), row("AKD-000002", "Pump", "2003")];
+    const result = buildImport(grid, 0, autoMap(grid[0]!.map(c => String(c.v))), new Set(["c:akd000001"]));
+    expect(result.updates.map(v => v.device.asset_number)).toEqual(["2001"]);
+    expect(result.valid.map(v => v.device.device_code)).toEqual(["AKD-000002"]);
+    expect(result.skipped).toEqual([{ row: 3, reason: "duplicateInFile" }]);
+  });
+  it("preserves unmapped fields, manual notes and extra information", () => {
+    const grid = [row("Equipment ID", "CİHAZ", "DEMİRBAŞ NUMARASI", "VERI_KONTROL_NOTU"), row("AKD-000001", "Monitor", "2001", "Old spreadsheet warning")];
+    const mapping = autoMap(grid[0]!.map(c => String(c.v)));
+    const incoming = buildImport(grid, 0, mapping, new Set(["c:akd000001"])).updates[0]!.device;
+    const existing = { ...incoming, asset_number: "1001", status: "maintenance" as const, department: "ICU", notes: "Manual note", extra: { Voltage: "220V" } };
+    expect(mergeImportDevice(existing, incoming, mapping)).toMatchObject({ asset_number: "2001", status: "maintenance", department: "ICU", notes: "Manual note", extra: { Voltage: "220V" } });
+    expect(incoming.notes).toBeNull();
+    expect(incoming.extra).toEqual({});
+    const cleared = mergeImportDevice(existing, { ...incoming, asset_number: null }, mapping);
+    expect(cleared.asset_number).toBeNull();
   });
 });

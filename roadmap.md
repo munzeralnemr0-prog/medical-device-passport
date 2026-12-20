@@ -17,3 +17,6 @@
 - [x] Add persistent departments and offer them in the device form and department filters
 - [x] Verify public QR pages and department creation in the browser
 - [x] Remove the size hint and verify the new five-column print size
+
+- [x] Update existing devices by code on Excel import; preserve unmapped fields and manual notes
+- [x] Apply updated asset numbers from the supplied inventory and clear all existing device notes
