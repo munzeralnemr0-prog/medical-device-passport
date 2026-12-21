@@ -38,3 +38,8 @@ cd <repository-name>
 npm i
 npm run dev
 ```
+
+
+## Cloudflare deployment
+
+The Cloudflare Worker is connected to `main`. Check the **Builds** view in Cloudflare after Lovable syncs a change. A failed merge or test stops the build before publishing. Database migrations are reviewed and applied separately.
