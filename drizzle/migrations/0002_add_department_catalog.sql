@@ -1,0 +1,12 @@
+CREATE TABLE public.departments (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), name text NOT NULL UNIQUE);
+CREATE UNIQUE INDEX departments_name_case_idx ON public.departments (lower(name));
+GRANT SELECT, INSERT, UPDATE ON public.departments TO authenticated;
+GRANT ALL ON public.departments TO service_role;
+ALTER TABLE public.departments ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "Staff read departments" ON public.departments FOR SELECT TO authenticated USING ((select public.is_staff((select auth.uid()))));
+CREATE POLICY "Staff add departments" ON public.departments FOR INSERT TO authenticated WITH CHECK ((select public.is_staff((select auth.uid()))));
+CREATE POLICY "Staff rename departments" ON public.departments FOR UPDATE TO authenticated USING ((select public.is_staff((select auth.uid())))) WITH CHECK ((select public.is_staff((select auth.uid()))));
+INSERT INTO public.departments (name) SELECT DISTINCT department FROM public.devices WHERE department IS NOT NULL AND btrim(department) <> '' ON CONFLICT DO NOTHING;
+CREATE FUNCTION public.rename_department_devices() RETURNS trigger LANGUAGE plpgsql SET search_path = public AS $$ BEGIN IF NEW.name IS DISTINCT FROM OLD.name THEN UPDATE public.devices SET department = NEW.name WHERE department = OLD.name; END IF; RETURN NEW; END; $$;
+CREATE TRIGGER department_renamed AFTER UPDATE OF name ON public.departments FOR EACH ROW EXECUTE FUNCTION public.rename_department_devices();
+CREATE INDEX IF NOT EXISTS devices_department_idx ON public.devices (department);

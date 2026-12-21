@@ -45,7 +45,7 @@ const SYNONYMS: Record<ImportField, string[]> = {
   purchase_date: ["تاريخ الشراء", "تاريخ التوريد", "تاريخ التركيب", "alım tarihi", "satın alma tarihi", "kurulum tarihi", "purchase date", "installation date", "install date"],
   warranty_end: ["نهاية الضمان", "انتهاء الضمان", "تاريخ انتهاء الضمان", "الضمان", "garanti bitiş", "garanti bitiş tarihi", "garanti", "warranty end", "warranty expiry", "warranty"],
   supplier: ["المورد", "الوكيل", "الشركة الموردة", "tedarikçi", "firma", "satıcı firma", "supplier", "vendor", "agent"],
-  notes: ["ملاحظات", "ملاحظة", "açıklama", "not", "notlar", "veri kontrol notu", "notes", "note", "remarks", "comments"],
+  notes: ["ملاحظات", "ملاحظة", "açıklama", "not", "notlar", "notes", "note", "remarks", "comments"],
 };
 
 const STATUS_WORDS: Record<DeviceStatus, string[]> = {
@@ -55,7 +55,7 @@ const STATUS_WORDS: Record<DeviceStatus, string[]> = {
 };
 
 /** Tracking columns of the spreadsheet itself (QR_URL, QR_DURUM): not device information. */
-export const isIgnoredHeader = (header: string) => norm(header).startsWith("qr");
+export const isIgnoredHeader = (header: string) => norm(header).startsWith("qr") || norm(header) === "verikontrolnotu";
 
 const PLACEHOLDERS = new Set(["-", "--", "—", "–", "yok", "n/a", "na", "لا يوجد"]);
 
@@ -170,6 +170,7 @@ export type SkipReason = "noName" | "duplicateInFile" | "alreadyExists";
 export type ImportResult = {
   total: number;
   valid: { row: number; device: ImportDevice }[];
+  updates: { row: number; device: ImportDevice }[];
   skipped: { row: number; reason: SkipReason }[];
 };
 
@@ -186,7 +187,7 @@ export function buildImport(
   const header = (grid[headerIndex] ?? []).map(cellText);
   const mapped = new Set(Object.values(mapping));
   const seen = new Set<string>();
-  const result: ImportResult = { total: 0, valid: [], skipped: [] };
+  const result: ImportResult = { total: 0, valid: [], updates: [], skipped: [] };
 
   grid.slice(headerIndex + 1).forEach((cells, offset) => {
     if (cells.every((c) => cellText(c) === "")) return;
@@ -241,13 +242,14 @@ export function buildImport(
     };
 
     const key = deviceKey(device);
-    if (existingKeys.has(key)) {
-      result.skipped.push({ row, reason: "alreadyExists" });
-    } else if (seen.has(key)) {
+    if (seen.has(key)) {
       result.skipped.push({ row, reason: "duplicateInFile" });
     } else {
       seen.add(key);
-      result.valid.push({ row, device });
+      if (existingKeys.has(key)) {
+        if (device.device_code) result.updates.push({ row, device });
+        else result.skipped.push({ row, reason: "alreadyExists" });
+      } else result.valid.push({ row, device });
     }
   });
   return result;
@@ -257,4 +259,15 @@ export function buildImport(
 export function guessHeaderIndex(grid: Cell[][]) {
   const index = grid.findIndex((row) => row.filter((c) => cellText(c) !== "").length >= 2);
   return index < 0 ? 0 : index;
+}
+
+/** Only mapped columns change; identity, unmapped values and history stay intact. */
+export function mergeImportDevice(existing: ImportDevice, incoming: ImportDevice, mapping: Mapping): ImportDevice {
+  const merged = { ...existing, extra: { ...existing.extra, ...incoming.extra } };
+  for (const field of IMPORT_FIELDS) {
+    if (mapping[field] !== undefined && field !== "device_code") {
+      Object.assign(merged, { [field]: incoming[field] });
+    }
+  }
+  return merged;
 }

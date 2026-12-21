@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from "react";
-import { useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
@@ -19,6 +19,7 @@ import {
   type DeviceStatus,
 } from "@/lib/devices";
 import { t } from "@/lib/strings";
+import { departmentsQuery, departmentNames } from "@/lib/departments";
 
 const TEXT_FIELDS = [
   "name",
@@ -52,6 +53,8 @@ const blank = () =>
 
 export function DeviceFormDialog({ open, onOpenChange, device, onDeleted }: Props) {
   const queryClient = useQueryClient();
+  const { data: catalog = [] } = useQuery({ ...departmentsQuery, enabled: open });
+  const names = departmentNames(catalog, queryClient.getQueryData(devicesQuery.queryKey) ?? []);
   const [values, setValues] = useState(blank);
   const [status, setStatus] = useState<DeviceStatus>("active");
   const [busy, setBusy] = useState(false);
@@ -194,10 +197,14 @@ export function DeviceFormDialog({ open, onOpenChange, device, onDeleted }: Prop
                 value={values[key]}
                 required={key === "name"}
                 maxLength={200}
+                list={key === "department" ? "device-departments" : undefined}
                 onChange={(e) => set(key, e.target.value)}
               />
             </label>
           ))}
+          <datalist id="device-departments">
+            {names.map((name) => <option key={name} value={name} />)}
+          </datalist>
           <label className="grid gap-1.5">
             <span className="text-sm font-medium">{t.fields.status}</span>
             <select

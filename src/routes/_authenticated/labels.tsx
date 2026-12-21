@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo, useState, type CSSProperties } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { QRCodeSVG } from "qrcode.react";
@@ -7,9 +7,19 @@ import logo from "@/assets/akademi-logo.png";
 import { Printer, TriangleAlert } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
-import { devicesQuery, deviceUrl } from "@/lib/devices";
+import {
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { devicesQuery, deviceUrl, isPreviewOrigin, PUBLIC_DEVICE_ORIGIN } from "@/lib/devices";
+import { departmentsQuery, departmentNames } from "@/lib/departments";
+import { LABEL_SIZES, LABEL_SIZE_IDS, type LabelSize } from "@/lib/labels";
 import { staffHead } from "@/lib/staff-head";
 import { HOSPITAL_NAME, t } from "@/lib/strings";
+import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_authenticated/labels")({
   head: () => staffHead(t.labels.title, t.labels.lead),
@@ -18,14 +28,25 @@ export const Route = createFileRoute("/_authenticated/labels")({
 
 function LabelsPage() {
   const { data: devices = [], isLoading } = useQuery(devicesQuery);
+  const { data: catalog = [] } = useQuery(departmentsQuery);
   const [department, setDepartment] = useState("");
   const [search, setSearch] = useState("");
-  const origin = window.location.origin;
-  const isPreview = /localhost|127\.0\.0\.1/.test(window.location.host);
+  const [printOpen, setPrintOpen] = useState(false);
+  const [labelSize, setLabelSize] = useState<LabelSize>("standard");
+  const origin = typeof window === "undefined" ? PUBLIC_DEVICE_ORIGIN : window.location.origin;
+  const isPreview = isPreviewOrigin(origin);
+  const size = LABEL_SIZES[labelSize];
+  const labelStyle = {
+    "--label-columns": size.columns,
+    "--label-qr-size": `${size.qrMm}mm`,
+    "--label-font-size": `${size.fontPt}pt`,
+    "--label-padding": `${size.paddingMm}mm`,
+    "--label-gap": `${size.gapMm}mm`,
+  } as CSSProperties;
 
   const departments = useMemo(
-    () => [...new Set(devices.map((d) => d.department).filter((d): d is string => !!d))].sort(),
-    [devices],
+    () => departmentNames(catalog, devices),
+    [catalog, devices],
   );
   const shown = useMemo(() => {
     const q = search.trim().toLocaleLowerCase(t.lang);
@@ -39,6 +60,19 @@ function LabelsPage() {
     );
   }, [devices, department, search]);
 
+  function printLabels() {
+    setPrintOpen(false);
+    // Print only once the size dialog and its dark backdrop have left the page;
+    // printing while they fade out leaves the sheets washed out or blank.
+    const started = Date.now();
+    const waitForDialog = () => {
+      const open = document.querySelector('[role="dialog"], [data-print-backdrop]');
+      if (open && Date.now() - started < 2000) window.setTimeout(waitForDialog, 50);
+      else window.print();
+    };
+    window.setTimeout(waitForDialog, 50);
+  }
+
   return (
     <>
       <div className="no-print">
@@ -49,7 +83,7 @@ function LabelsPage() {
               {t.labels.lead} · {t.list.count(shown.length)}
             </p>
           </div>
-          <Button onClick={() => window.print()} disabled={shown.length === 0}>
+          <Button onClick={() => setPrintOpen(true)} disabled={shown.length === 0}>
             <Printer />
             {t.labels.print}
           </Button>
@@ -88,16 +122,16 @@ function LabelsPage() {
       ) : shown.length === 0 ? (
         <p className="py-16 text-center text-muted-foreground">{t.list.noMatch}</p>
       ) : (
-        <div className="mt-6 grid gap-3 md:grid-cols-2 print:mt-0 print:grid-cols-2 print:gap-[4mm]">
+        <div className="labels-grid mt-6 print:mt-0" style={labelStyle}>
           {shown.map((device) => (
-            <div key={device.id} className="qr-label">
+            <div key={device.id} className={cn("qr-label", labelSize === "mini" && "qr-label-compact")}>
               <QRCodeSVG
                 value={deviceUrl(origin, device.id)}
                 size={200}
                 level="H"
                 bgColor="#ffffff"
                 fgColor="#000000"
-                imageSettings={{ src: logo, width: 42, height: 42, excavate: true }}
+                imageSettings={{ src: logo.url, width: 42, height: 42, excavate: true }}
               />
               <div className="min-w-0">
                 <p className="font-medium">{HOSPITAL_NAME}</p>
@@ -114,6 +148,37 @@ function LabelsPage() {
           ))}
         </div>
       )}
+
+      <Dialog open={printOpen} onOpenChange={setPrintOpen}>
+        <DialogContent className="no-print sm:max-w-md" aria-describedby={undefined}>
+          <DialogHeader>
+            <DialogTitle>{t.labels.sizeTitle}</DialogTitle>
+          </DialogHeader>
+          <div className="grid gap-2">
+            {LABEL_SIZE_IDS.map((id) => (
+              <Button
+                key={id}
+                type="button"
+                variant="outline"
+                aria-pressed={labelSize === id}
+                className={cn(
+                  "h-auto justify-start px-4 py-3",
+                  labelSize === id && "border-primary bg-accent text-accent-foreground",
+                )}
+                onClick={() => setLabelSize(id)}
+              >
+                {t.labels.sizes[id]}
+              </Button>
+            ))}
+          </div>
+          <DialogFooter>
+            <Button type="button" onClick={printLabels}>
+              <Printer />
+              {t.labels.printSelected}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </>
   );
 }

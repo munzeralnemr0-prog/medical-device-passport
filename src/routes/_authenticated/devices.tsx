@@ -1,13 +1,15 @@
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { FileSpreadsheet, Pencil, Plus, Printer } from "lucide-react";
+import { FileSpreadsheet, FolderPen, Pencil, Plus, Printer } from "lucide-react";
 
+import { DepartmentManagerDialog } from "@/components/department-manager-dialog";
 import { DeviceFormDialog } from "@/components/device-form-dialog";
 import { StatusBadge } from "@/components/status-badge";
 import { Button } from "@/components/ui/button";
 import { devicesQuery, STATUSES, type Device, type DeviceStatus } from "@/lib/devices";
 import { staffHead } from "@/lib/staff-head";
+import { departmentsQuery, departmentNames } from "@/lib/departments";
 import { t } from "@/lib/strings";
 
 export const Route = createFileRoute("/_authenticated/devices")({
@@ -19,19 +21,18 @@ const PAGE = 50;
 
 function DevicesPage() {
   const { data: devices = [], isLoading, error } = useQuery(devicesQuery);
+  const { data: catalog = [] } = useQuery(departmentsQuery);
   const [search, setSearch] = useState("");
   const [department, setDepartment] = useState("");
   const [status, setStatus] = useState("");
   const [page, setPage] = useState(0);
   const [formOpen, setFormOpen] = useState(false);
+  const [departmentsOpen, setDepartmentsOpen] = useState(false);
   const [editing, setEditing] = useState<Device | null>(null);
 
   const departments = useMemo(
-    () =>
-      [...new Set(devices.map((d) => d.department).filter((d): d is string => !!d))].sort((a, b) =>
-        a.localeCompare(b, t.lang),
-      ),
-    [devices],
+    () => departmentNames(catalog, devices),
+    [catalog, devices],
   );
   const filtered = useMemo(() => {
     const q = search.trim().toLocaleLowerCase(t.lang);
@@ -62,6 +63,10 @@ function DevicesPage() {
           <p className="text-sm text-muted-foreground">{t.list.count(filtered.length)}</p>
         </div>
         <div className="flex flex-wrap gap-2">
+          <Button variant="outline" onClick={() => setDepartmentsOpen(true)}>
+            <FolderPen />
+            {t.departments.manage}
+          </Button>
           <Button asChild variant="outline">
             <Link to="/import">
               <FileSpreadsheet />
@@ -204,6 +209,7 @@ function DevicesPage() {
         </div>
       )}
 
+      <DepartmentManagerDialog open={departmentsOpen} onOpenChange={setDepartmentsOpen} devices={devices} />
       <DeviceFormDialog
         open={formOpen}
         onOpenChange={setFormOpen}
