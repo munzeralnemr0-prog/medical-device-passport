@@ -1,0 +1,65 @@
+name: Validate and assemble Lovable preview
+on:
+  push:
+    branches: [preview/lovable-sync]
+    paths: [.github/workflows/assemble-lovable-preview.yml]
+permissions:
+  contents: write
+concurrency:
+  group: assemble-lovable-preview
+  cancel-in-progress: false
+jobs:
+  preview:
+    if: github.ref == 'refs/heads/preview/lovable-sync'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      VITE_SUPABASE_URL: http://127.0.0.1:54321
+      VITE_SUPABASE_PUBLISHABLE_KEY: local-test-publishable-key
+      VITE_TURNSTILE_SITE_KEY: 1x00000000000000000000AA
+      CLOUDFLARE_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Merge the exact reviewed Lovable revision
+        shell: bash
+        run: |
+          test "$(git rev-parse HEAD^)" = 21238b46d587fc33d1555a02ff11b9431d553acd
+          test "$(git rev-parse origin/main)" = 25fb5366c8da8552726fed8efb0fcb582026be22
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git merge --no-commit --no-ff origin/main; then
+            echo "The branch state differs from the reviewed preview." >&2; exit 1
+          fi
+          expected=$(printf '%s\n' drizzle.config.ts src/integrations/supabase/previewAuthStorage.ts src/routes/_authenticated/labels.tsx)
+          test "$(git diff --name-only --diff-filter=U)" = "$expected"
+          git checkout --ours drizzle.config.ts
+          git checkout --theirs src/routes/_authenticated/labels.tsx
+          git rm src/integrations/supabase/previewAuthStorage.ts
+          sed -i 's|@/assets/akademi-logo.png.asset.json|@/assets/akademi-logo.png|; s|const origin = PUBLIC_DEVICE_ORIGIN;|const origin = typeof window === "undefined" ? PUBLIC_DEVICE_ORIGIN : window.location.origin;|; s|isPreviewOrigin(window.location.origin)|isPreviewOrigin(origin)|' src/routes/_authenticated/labels.tsx
+          git add drizzle.config.ts src/routes/_authenticated/labels.tsx
+          git diff --cached --check
+          idx=$(mktemp)
+          cp .git/index "$idx"
+          GIT_INDEX_FILE="$idx" git update-index --force-remove .github/workflows/assemble-lovable-preview.yml
+          test "$(GIT_INDEX_FILE="$idx" git write-tree)" = 6275b71cc87cbd2c2c301469da97b282d28d4ca5
+          rm "$idx"
+          git commit -m "Merge tested Lovable updates into the isolated Cloudflare preview"
+      - name: Test and build without production access
+        shell: bash
+        run: |
+          node -e "if (Number(process.versions.node.split(".")[0]) < 22) process.exit(1)"
+          npx --yes bun@1.5.0 install --frozen-lockfile
+          npx --yes bun@1.5.0 run test
+          npx --yes bun@1.5.0 run build
+          npx --yes bun@1.5.0 run deploy:dry-run
+      - name: Push only the tested preview branch
+        shell: bash
+        env:
+          GH_WRITE_TOKEN: ${{ github.token }}
+        run: |
+          test "$GITHUB_REF" = refs/heads/preview/lovable-sync
+          auth=$(printf 'x-access-token:%s' "$GH_WRITE_TOKEN" | base64 -w0)
+          git -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $auth" push origin HEAD:refs/heads/preview/lovable-sync
