@@ -26,7 +26,8 @@ jobs:
       - name: Merge the exact reviewed Lovable revision
         shell: bash
         run: |
-          test "$(git rev-parse HEAD^)" = 21238b46d587fc33d1555a02ff11b9431d553acd
+          git merge-base --is-ancestor 21238b46d587fc33d1555a02ff11b9431d553acd HEAD
+          git diff --quiet 21238b46d587fc33d1555a02ff11b9431d553acd HEAD -- . ':(exclude).github/workflows/assemble-lovable-preview.yml'
           test "$(git rev-parse origin/main)" = 25fb5366c8da8552726fed8efb0fcb582026be22
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -50,7 +51,7 @@ jobs:
       - name: Test and build without production access
         shell: bash
         run: |
-          node -e "if (Number(process.versions.node.split(".")[0]) < 22) process.exit(1)"
+          node -e 'if (Number(process.versions.node.split(".")[0]) < 22) process.exit(1)'
           npx --yes bun@1.5.0 install --frozen-lockfile
           npx --yes bun@1.5.0 run test
           npx --yes bun@1.5.0 run build
