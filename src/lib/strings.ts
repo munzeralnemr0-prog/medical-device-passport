@@ -10,7 +10,7 @@ export const t = {
   home: {
     title: "TIBBİ CİHAZA DİJİTAL KİMLİK SİSTEMİ",
     lead: "Etiketi telefon kamerasıyla okutun; cihaz bilgileri, bakım ve kalibrasyon geçmişi kâğıt dosyalara gerek kalmadan anında açılsın.",
-    cta: "Mühendis girişi",
+    cta: "Giriş yap",
     steps: [
       { title: "Benzersiz kod", text: "Her cihaz kendine ait bir QR kod alır." },
       { title: "Cihaz üzerinde etiket", text: "Yazdırılır, görünür ve güvenli bir yere yapıştırılır." },
@@ -20,7 +20,7 @@ export const t = {
     sampleDept: "Yoğun Bakım",
   },
   auth: {
-    title: "Mühendis girişi",
+    title: "Giriş yap",
     subtitle: "Cihazları ve bakım kayıtlarını yönetmek için giriş yapın.",
     signIn: "Giriş yap",
     signUp: "Hesap oluştur",
@@ -91,7 +91,7 @@ export const t = {
     add: "Cihaz ekle",
     editTitle: "Cihazı düzenle",
     open: "Cihaz sayfası",
-    engineerLogin: "Mühendis girişi",
+    engineerLogin: "Giriş yap",
     delete: "Cihazı sil",
     deleteConfirm: "Kalıcı olarak silmeyi onayla",
     duplicateCode: "Aynı cihaz koduna sahip başka bir cihaz var.",

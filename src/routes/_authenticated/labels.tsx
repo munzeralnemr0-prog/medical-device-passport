@@ -131,7 +131,12 @@ function LabelsPage() {
                 level="H"
                 bgColor="#ffffff"
                 fgColor="#000000"
-                imageSettings={{ src: logo.url, width: 42, height: 42, excavate: true }}
+                imageSettings={{
+                  src: typeof logo === "string" ? logo : (logo as { url: string }).url,
+                  width: 42,
+                  height: 42,
+                  excavate: true,
+                }}
               />
               <div className="min-w-0">
                 <p className="font-medium">{HOSPITAL_NAME}</p>
