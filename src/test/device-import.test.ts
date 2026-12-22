@@ -14,7 +14,7 @@ describe("device QR address", () => {
   });
   it("opens the public device page for labels created in preview", () => {
     for (const origin of ["http://localhost:8080", "https://id-preview--project.lovable.app", "https://id-preview-6--project.lovable.app", "https://preview-ab12--project.lovable.app"]) {
-      expect(deviceUrl(origin, "device-id")).toBe("https://medical-device-passport.lovable.app/d/device-id");
+      expect(deviceUrl(origin, "device-id")).toBe("https://medical-device-passport.akademi-system.workers.dev/d/device-id");
     }
   });
 });

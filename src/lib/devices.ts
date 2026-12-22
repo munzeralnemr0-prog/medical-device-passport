@@ -40,7 +40,7 @@ export type PublicDevice = {
 };
 
 /** The address encoded in a device's QR code. One device id, one address. */
-export const PUBLIC_DEVICE_ORIGIN = "https://medical-device-passport.lovable.app";
+export const PUBLIC_DEVICE_ORIGIN = "https://medical-device-passport.akademi-system.workers.dev";
 
 export function isPreviewOrigin(origin: string) {
   const host = new URL(origin).hostname.toLowerCase();
